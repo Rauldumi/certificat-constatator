@@ -1,0 +1,68 @@
+const { app, BrowserWindow, ipcMain } = require('electron');
+const path = require('path');
+const ExcelJS = require('exceljs');
+
+let mainWindow;
+
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1200,
+    height: 800,
+    title: 'Certificat Constatator',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    }
+  });
+
+  const isDev = process.argv.includes('--dev');
+
+  if (isDev) {
+    mainWindow.loadURL('http://localhost:4200');
+    mainWindow.webContents.openDevTools();
+  } else {
+    mainWindow.loadFile(
+      path.join(__dirname, '../dist/certificat-constatator/browser/index.html')
+    );
+  }
+}
+
+app.whenReady().then(() => {
+        ipcMain.handle('ping', async () => {
+        console.log('[main] ping handler apelat!')
+    return 'pong din Electron!';
+    });
+
+        ipcMain.handle('get-next-cert-number', async () => {
+    try {
+        const workbook = new ExcelJS.Workbook();
+        const filePath = path.join(__dirname, '../data/Certificate_Autorizatii_Finalizat.xlsx');
+        await workbook.xlsx.readFile(filePath);
+
+        const sheet = workbook.worksheets[0];
+        let lastNr = 0;
+
+
+        sheet.eachRow((row, rowNumber) => {
+        if (rowNumber === 1) return; 
+        const val = row.getCell(1).value;
+        if (val && Number(val) > lastNr) {
+            lastNr = Number(val);
+        }
+        });
+
+        return { success: true, lastNumber: lastNr, nextNumber: lastNr + 1 };
+    } catch (error) {
+        return { success: false, error: error.message };
+    }
+    });
+
+    createWindow();
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});
+
+
