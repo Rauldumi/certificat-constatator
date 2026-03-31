@@ -1,0 +1,51 @@
+<form [formGroup]="formular">
+    <div>
+        <label>Nr. Serie:</label>
+        <input formControlName="nrSerie">
+    </div>
+
+    <div>
+        <label>Nr. Certificat:</label>
+        <input formControlName="nrCertificat">
+    </div>
+
+    <div>
+        <label>Data:</label>
+        <input formControlName="data">
+    </div>
+
+    <div>
+        <label>CIF:</label>
+        <input formControlName="cif">
+    </div>
+
+    <div>
+        <label>Denumire Angajator:</label>
+        <input formControlName="denumireAngajator">
+    </div>
+
+    <table formArrayName="activitati">
+        <thead>
+            <tr>
+                <th>Nr. Crt</th>
+                <th>Denumire Activitate</th>
+                <th>CAEN</th>
+                <th>Adresă</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (row of activitati.controls; track row; let i = $index) {
+                <tr [formGroupName]="i">
+                    <td>{{ i + 1 }}</td>
+                    <td><input formControlName="denumireActivitate"></td>
+                    <td><input formControlName="codCaen"></td>
+                    <td><input formControlName="adresa"></td>
+                    <td><button (click)="stergeActivitate(i)">-</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="button" (click)="adaugaActivitate()">+ Adauga activitate</button>
+</form>

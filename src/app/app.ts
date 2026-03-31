@@ -1,4 +1,5 @@
 import { Component, OnInit, NgZone,  ChangeDetectorRef } from '@angular/core';
+import { CertificatForm } from './components/certificat-form/certificat-form';
 
 declare global {
   interface Window {
@@ -11,23 +12,8 @@ declare global {
 @Component({
   selector: 'app-root',
   standalone: true,
-  template: `
-    <div style="padding: 40px; font-family: Arial, sans-serif;">
-      <h1>Certificat Constatator</h1>
-      <hr>
-
-      <h3>Test conexiune Electron:</h3>
-      <p>Ping: <strong>{{ pingResult }}</strong></p>
-
-      <h3>Test citire Excel:</h3>
-      <p>Ultimul nr. certificat: <strong>{{ lastNumber }}</strong></p>
-      <p>Următorul nr. certificat: <strong>{{ nextNumber }}</strong></p>
-
-      @if (error) {
-        <p style="color: red;">Eroare: {{ error }}</p>
-      }
-    </div>
-  `
+  imports: [CertificatForm],
+  templateUrl: "./app.html"
 })
 export class App implements OnInit {
   pingResult = 'se încarcă...';
