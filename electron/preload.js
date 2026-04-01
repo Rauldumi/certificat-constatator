@@ -1,14 +1,14 @@
 const { contextBridge, ipcRenderer } = require('electron');
-// console.log('[preload] preload.js incarcat');
 
 contextBridge.exposeInMainWorld('electron', {
   invoke: (channel, ...args) => {
     const allowedChannels = [
       'ping',
       'get-next-cert-number',
-      'save-certificate',
       'get-caen-list',
+      'get-angajator-by-cif',
       'get-certificates-by-cui',
+      'save-certificate',
     ];
     if (allowedChannels.includes(channel)) {
       return ipcRenderer.invoke(channel, ...args);

@@ -78,4 +78,18 @@ export class CertificatForm implements OnInit{
     this.caenFiltratcod = [];
     this.caenFiltratDenumire = [];
   }
+
+  cautaAngajator() {
+    const cif = this.formular.get('cif')?.value;
+    if(!cif) return;
+
+    window.electron.invoke('get-angajator-by-cif', cif)
+      .then(result => {
+        if(result.success) {
+          this.formular.patchValue({
+            denumireAngajator: result.data.denumire
+          });
+        }
+      });
+  }
 }

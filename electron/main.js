@@ -81,6 +81,36 @@ app.whenReady().then(() => {
                 return {succes: false, error: error.message}
             }
         })
+
+        ipcMain.handle('get-angajator-by-cif', async (event, cif) => {
+            try {
+            const workbook = new ExcelJS.Workbook();
+            const filePath = path.join(__dirname, '../data/Certificate_Autorizatii_Finalizat.xlsx');
+            await workbook.xlsx.readFile(filePath);
+
+            const sheet = workbook.worksheets[0];
+            let rezultat = null;
+
+            sheet.eachRow((row, rowNumber) => {
+                if(rowNumber === 1) return;
+                const cifRow = row.getCell(6).value;
+                if(cifRow && cifRow.toString().trim() === cif.toString().trim()) {
+                    rezultat = {
+                        cif: cifRow.toString().trim(),
+                        denumire: row.getCell(7).value?.toString().trim() || ''
+                    };
+                }
+            });
+
+            if(rezultat) {
+                return { success: true, data: rezultat};
+            } else {
+                return {succes: false, error: 'CIF negăsit'};
+            }
+        } catch (error) {
+            return {success: false, error: error.message};
+        }
+        })
     createWindow();
 });
 
