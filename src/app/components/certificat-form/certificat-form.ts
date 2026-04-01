@@ -24,7 +24,7 @@ export class CertificatForm implements OnInit{
     this.formular = this.fb.group({
       nrSerie: [{value: 0, disabled: true}],
       nrCertificat: [{value: 0, disabled: true}],
-      data: [{value: new Date(), disabled: true}],
+      data: [this.formateazaData(new Date())],
       cif: ['', Validators.required],
       denumireAngajator: ['', Validators.required],
 
@@ -46,6 +46,13 @@ export class CertificatForm implements OnInit{
 
   get activitati() {
     return this.formular.get('activitati') as FormArray;
+  }
+
+  formateazaData(date: Date): string {
+    const zi = date.getDate().toString().padStart(2, '0');
+    const luna = (date.getMonth() + 1).toString().padStart(2, '0');
+    const an = date.getFullYear();
+    return `${zi}.${luna}.${an}`;
   }
 
   adaugaActivitate() {
