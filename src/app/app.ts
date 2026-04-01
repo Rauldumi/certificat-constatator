@@ -18,12 +18,12 @@ declare global {
 })
 export class App implements OnInit {
   pingResult = 'se încarcă...';
-  lastNumber = '—';
-  nextNumber = '—';
+  lastNumber = 0;
+  nextNumber = 0;
   error = '';
   caenList: CaenItem[] = [];
 
-  constructor(private zone: NgZone, private cdr: ChangeDetectorRef) {}
+  constructor(private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
   if (!window.electron) {
@@ -45,8 +45,8 @@ export class App implements OnInit {
   window.electron.invoke('get-next-cert-number')
     .then(result => {
         if (result.success) {
-          this.lastNumber = result.lastNumber.toString();
-          this.nextNumber = result.nextNumber.toString();
+          this.lastNumber = result.lastNumber;
+          this.nextNumber = result.nextNumber;
         } else {
           this.error = result.error;
         }

@@ -10,9 +10,15 @@ import { CaenItem } from '../../models/caen-item';
 })
 export class CertificatForm implements OnInit{
 
+  nrCertificat = input<number>(0);
+  nrSerie = input<number>(0);
   caenList = input<CaenItem[]>([]);
+
   ngOnInit() {
     this.adaugaActivitate();
+    this.formular.patchValue({
+      nrCertificat: this.nrCertificat()
+    });
   }
 
   caenFiltratcod: CaenItem[] =[];
@@ -33,7 +39,21 @@ export class CertificatForm implements OnInit{
         effect(() => {
           this.caenList();
           this.caenFiltratcod = [];
-    })
+    });
+
+        effect(() => {
+          const nr = this.nrCertificat();
+          if(nr > 0) {
+            this.formular.patchValue({ nrCertificat: nr});
+          }
+        });
+
+        effect(() => {
+          const nr = this.nrSerie();
+          if(nr > 0) {
+            this.formular.patchValue({ nrSerie: nr});
+          }
+        });
   }
 
   newActivitate(): FormGroup {
