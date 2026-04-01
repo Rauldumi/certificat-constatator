@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('electron', {
       'get-next-cert-number',
       'get-caen-list',
       'get-angajator-by-cif',
+      'get-certificate-by-cif',
       'get-certificates-by-cui',
       'save-certificate',
     ];

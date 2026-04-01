@@ -111,6 +111,34 @@ app.whenReady().then(() => {
             return {success: false, error: error.message};
         }
         })
+
+        ipcMain.handle('get-certificate-by-cif', async (event, cif) => {
+            try {
+                const workbook = new ExcelJS.Workbook();
+                const filePath = path.join(__dirname, '../data/Certificate_Autorizatii_Finalizat.xlsx');
+                await workbook.xlsx.readFile(filePath);
+
+                const sheet = workbook.worksheets[0];
+                const certificate = [];
+
+                sheet.eachRow((row, rowNumber) => {
+                    if(rowNumber === 1) return;
+                    const cifRow = row.getCell(6).value;
+                    const stare = row.getCell(8).value?.toString().toUpperCase();
+
+                    if(cifRow && cifRow.toString().trim() === cif.toString().trim() && stare === 'FINALIZAT') {
+                        certificate.push({
+                            nrInregistrare: row.getCell(4).value,
+                            denumire: row.getCell(7).value?.toString().trim() || '',
+                            stare: row.getCell(8).value?.toString().trim() || ''
+                        });
+                    }
+                });
+                return {success: true, data: certificate};
+            } catch(error) {
+                return {success: false, error: error.message};
+            }
+        });
     createWindow();
 });
 

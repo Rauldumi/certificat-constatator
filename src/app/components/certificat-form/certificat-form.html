@@ -17,6 +17,14 @@
     <div>
         <label>CIF:</label>
         <input formControlName="cif" (blur)="cautaAngajator()">
+        @if(warningCertificate.length > 0) {
+            <div style="color: orange; border: 1px solid orange; padding: 8px">
+                Accest CIF are {{ warningCertificate.length }} certificate active în bază!
+                @for (cert of warningCertificate; track $index) {
+                    <div>Nr. {{ cert.nrInregistrare }} - {{ cert.denumire }}</div>
+                } 
+            </div>
+        }
     </div>
 
     <div>

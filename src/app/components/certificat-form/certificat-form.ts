@@ -17,6 +17,7 @@ export class CertificatForm implements OnInit{
 
   caenFiltratcod: CaenItem[] =[];
   caenFiltratDenumire: CaenItem[] =[];
+  warningCertificate: {nrInregistrare: any, denumire: string, stare: string}[] = [];
   formular: FormGroup;
 
   constructor(private fb: FormBuilder) {
@@ -91,5 +92,14 @@ export class CertificatForm implements OnInit{
           });
         }
       });
+
+      window.electron.invoke('get-certificate-by-cif', cif)
+      .then(result => {
+        if(result.success && result.data.length > 0) {
+          this.warningCertificate = result.data;
+        } else {
+          this.warningCertificate = [];
+        }
+      })
   }
 }
