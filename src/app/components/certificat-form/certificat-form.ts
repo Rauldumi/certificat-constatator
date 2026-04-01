@@ -24,13 +24,19 @@ export class CertificatForm implements OnInit{
   caenFiltratcod: CaenItem[] =[];
   caenFiltratDenumire: CaenItem[] =[];
   warningCertificate: {nrInregistrare: any, denumire: string, stare: string}[] = [];
+  tipuriDocumente = [
+    'Certificat Constatator',
+    'Autorizație de Funcționare',
+  ]
   formular: FormGroup;
 
   constructor(private fb: FormBuilder) {
     this.formular = this.fb.group({
+      tipDocument: ['Certificat Constatator', Validators.required],
       nrSerie: [{value: 0, disabled: true}],
       nrCertificat: [{value: 0, disabled: true}],
       data: [this.formateazaData(new Date())],
+      textInceput: ['emis în temeiul art. 13 lit. c) din lege și art. 6 alin. (2) lit. B) pct. d din Legea pentru înființarea și organizarea Inspecției Muncii nr. 108/1999, republicată, eliberat în baza declarațiilor pe propria răspundere, înregistrate sub nr.'],
       cif: ['', Validators.required],
       denumireAngajator: ['', Validators.required],
 

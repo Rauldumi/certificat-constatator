@@ -1,5 +1,13 @@
 <form [formGroup]="formular">
     <div>
+        <label>Tip Document:</label>
+        <select formControlName="tipDocument">
+            @for(tip of tipuriDocumente; track $index) {
+                <option [value]="tip">{{ tip}}</option>
+            }
+        </select>
+    </div>
+    <div>
         <label>Nr. Serie:</label>
         <input formControlName="nrSerie">
     </div>
@@ -12,6 +20,11 @@
     <div>
         <label>Data:</label>
         <input formControlName="data" placeholder="DD.MM.YYYY">
+    </div>
+
+    <div>
+        <label>Text început document:</label>
+        <textarea formControlName="textInceput" rows="4" style="width: 100%"></textarea>
     </div>
 
     <div>
