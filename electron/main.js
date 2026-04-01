@@ -30,7 +30,6 @@ function createWindow() {
 
 app.whenReady().then(() => {
         ipcMain.handle('ping', async () => {
-        console.log('[main] ping handler apelat!')
     return 'pong din Electron!';
     });
 
@@ -42,7 +41,6 @@ app.whenReady().then(() => {
 
         const sheet = workbook.worksheets[0];
         let lastNr = 0;
-
 
         sheet.eachRow((row, rowNumber) => {
         if (rowNumber === 1) return; 
@@ -57,7 +55,32 @@ app.whenReady().then(() => {
         return { success: false, error: error.message };
     }
     });
+        ipcMain.handle('get-caen-list', async () => {
+            try{
+                const workbook = new ExcelJS.Workbook();
+                const filePath = path.join(__dirname, '../data/Corespondenta-CAEN-Rev.2-CAEN-Rev.3_Final_30.05.2025.xlsx');
+                await workbook.xlsx.readFile(filePath);
 
+                const sheet = workbook.worksheets[0];
+                const caenList = [];
+
+                sheet.eachRow((row, rowNumber) => {
+                    if(rowNumber <= 6) return;
+                    const cod = row.getCell(3).value;
+                    const denumire = row.getCell(4).value;
+                    if(cod && denumire) {
+                    caenList.push({
+                        cod: cod.toString().trim(),
+                        denumire: denumire.toString().trim()
+                        });
+                    }
+                });
+
+                return {success: true, data: caenList};
+            }catch(error) {
+                return {succes: false, error: error.message}
+            }
+        })
     createWindow();
 });
 

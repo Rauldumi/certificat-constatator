@@ -1,5 +1,6 @@
 import { Component, OnInit, NgZone,  ChangeDetectorRef } from '@angular/core';
 import { CertificatForm } from './components/certificat-form/certificat-form';
+import { CaenItem } from './models/caen-item';
 
 declare global {
   interface Window {
@@ -20,11 +21,11 @@ export class App implements OnInit {
   lastNumber = '—';
   nextNumber = '—';
   error = '';
+  caenList: CaenItem[] = [];
 
   constructor(private zone: NgZone, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
-    // console.log('[angular] window.electron:', !!window.electron)
   if (!window.electron) {
     this.error = 'window.electron nu există — preload.js nu s-a încărcat';
     this.pingResult = 'EROARE';
@@ -33,12 +34,10 @@ export class App implements OnInit {
 
   window.electron.invoke('ping')
     .then(result => {
-      // console.log('[angular] ping .then() apelat, result:', result);
       this.pingResult = result;
       this.cdr.detectChanges();
     })
     .catch(err => {
-      // console.log('[angular] ping .catch() apelat, err:', err);
       this.pingResult = 'EROARE: ' + err.message;
       this.cdr.detectChanges();
     });
@@ -57,5 +56,13 @@ export class App implements OnInit {
       this.error = err.message;
       this.cdr.detectChanges();
     });
+
+    window.electron.invoke('get-caen-list')
+    .then(result => {
+      if(result.success) {
+        this.caenList = result.data;
+      }
+      this.cdr.detectChanges();
+    })
 }
 }

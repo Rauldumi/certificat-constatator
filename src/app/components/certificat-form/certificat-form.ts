@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, input, OnInit, effect } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CaenItem } from '../../models/caen-item';
 
 @Component({
   selector: 'app-certificat-form',
@@ -9,10 +10,13 @@ import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } fr
 })
 export class CertificatForm implements OnInit{
 
+  caenList = input<CaenItem[]>([]);
   ngOnInit() {
     this.adaugaActivitate();
   }
 
+  caenFiltratcod: CaenItem[] =[];
+  caenFiltratDenumire: CaenItem[] =[];
   formular: FormGroup;
 
   constructor(private fb: FormBuilder) {
@@ -25,6 +29,10 @@ export class CertificatForm implements OnInit{
 
       activitati: this.fb.array([])
     });
+        effect(() => {
+          this.caenList();
+          this.caenFiltratcod = [];
+    })
   }
 
   newActivitate(): FormGroup {
@@ -45,5 +53,29 @@ export class CertificatForm implements OnInit{
 
   stergeActivitate(index: number) {
     this.activitati.removeAt(index);
+  }
+
+  filtreazaCaen(cod: string) {
+    if(!cod) {this.caenFiltratcod = []; return; }
+    this.caenFiltratcod = this.caenList().filter(
+      item => item.cod.startsWith(cod)
+    );
+}
+
+  filtreazaDenumire(denumire: string) {
+    if(!denumire) {this.caenFiltratDenumire = []; return;}
+    this.caenFiltratDenumire = this.caenList().filter(
+      item => item.denumire.toLowerCase().includes(denumire.toLocaleLowerCase())
+    );
+  }
+
+  selecteazaCaen(item: CaenItem, index: number) {
+    const row = this.activitati.at(index) as FormGroup;
+    row.patchValue({
+      codCaen: item.cod,
+      denumireActivitate: item.denumire
+    });
+    this.caenFiltratcod = [];
+    this.caenFiltratDenumire = [];
   }
 }

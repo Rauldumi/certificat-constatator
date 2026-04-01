@@ -38,8 +38,42 @@
             @for (row of activitati.controls; track row; let i = $index) {
                 <tr [formGroupName]="i">
                     <td>{{ i + 1 }}</td>
-                    <td><input formControlName="denumireActivitate"></td>
-                    <td><input formControlName="codCaen"></td>
+                    <td style="position: relative;">
+                        <input 
+                            formControlName="denumireActivitate"
+                            (input)="filtreazaDenumire($any($event.target).value)"
+                            autocomplete="off">
+                        @if (caenFiltratDenumire.length > 0) {
+                            <div style="position: absolute; z-index: 100; background: white; 
+                                        border: 1px solid #ccc; max-height: 200px; 
+                                        overflow-y: auto; width: 400px;">
+                            @for (item of caenFiltratDenumire; track $index) {
+                                <div style="padding: 4px 8px; cursor: pointer;"
+                                    (mousedown)="selecteazaCaen(item, i)">
+                                <strong>{{item.cod}}</strong> — {{item.denumire}}
+                                </div>
+                            }
+                            </div>
+                        }
+                        </td>
+                    <td style="position: relative;">
+                        <input 
+                            formControlName="codCaen" 
+                            (input)="filtreazaCaen($any($event.target).value)"
+                            autocomplete="off">
+                        @if (caenFiltratcod.length > 0) {
+                            <div style="position: absolute; z-index: 100; background: white; 
+                                        border: 1px solid #ccc; max-height: 200px; 
+                                        overflow-y: auto; width: 400px;">
+                            @for (item of caenFiltratcod; track $index) {
+                                <div style="padding: 4px 8px; cursor: pointer;"
+                                    (mousedown)="selecteazaCaen(item, i)">
+                                <strong>{{item.cod}}</strong> — {{item.denumire}}
+                                </div>
+                            }
+                            </div>
+                        }
+                        </td>
                     <td><input formControlName="adresa"></td>
                     <td><button (click)="stergeActivitate(i)">-</button></td>
                 </tr>
