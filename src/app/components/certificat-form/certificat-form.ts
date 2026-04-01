@@ -28,6 +28,12 @@ export class CertificatForm implements OnInit{
     'Certificat Constatator',
     'Autorizație de Funcționare',
   ]
+
+  semnatari = [
+    {rol: 'Inspector Șef', nume: 'Popescu Ion'},
+    {rol: 'Inspector Adjunct Șef' , nume: 'Ionescu Vasile'}
+  ]
+
   formular: FormGroup;
 
   constructor(private fb: FormBuilder) {
@@ -39,7 +45,8 @@ export class CertificatForm implements OnInit{
       textInceput: ['emis în temeiul art. 13 lit. c) din lege și art. 6 alin. (2) lit. B) pct. d din Legea pentru înființarea și organizarea Inspecției Muncii nr. 108/1999, republicată, eliberat în baza declarațiilor pe propria răspundere, înregistrate sub nr.'],
       cif: ['', Validators.required],
       denumireAngajator: ['', Validators.required],
-
+      semnatar:['Popescu Ion', Validators.required],
+      inspectorIntocmit: ['', Validators.required],
       activitati: this.fb.array([])
     });
         effect(() => {

@@ -103,4 +103,20 @@
     </table>
 
     <button type="button" (click)="adaugaActivitate()">+ Adauga activitate</button>
+
+    <hr>
+
+    <div>
+        <label>Semnează (Inspector Șef / Adjunct):</label>
+        <select formControlName="semnatar">
+            @for(s of semnatari; track $index) {
+                <option [value]="s.nume">{{ s.rol }} - {{ s.nume }}</option>
+            }
+        </select>
+    </div>
+
+    <div>
+        <label>Inspector care întocmește:</label>
+        <input formControlName="inspectorIntocmit" placeholder="Nume Inspector">
+    </div>
 </form>
