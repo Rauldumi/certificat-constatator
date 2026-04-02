@@ -15,7 +15,7 @@
   --text-muted: #64748b;
   --radius: 6px;
   --shadow: 0 1px 4px rgba(0,0,0,0.08);
-  
+
   display: block;
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: 14px;
@@ -25,6 +25,7 @@
   padding: 24px;
 }
 
+/* ── Secțiuni ── */
 .sectiune {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -45,6 +46,7 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* ── Grid ── */
 .row {
   display: grid;
   gap: 16px;
@@ -54,6 +56,7 @@
 .row-2 { grid-template-columns: 1fr 1fr; }
 .row-1 { grid-template-columns: 1fr; }
 
+/* ── Câmpuri ── */
 .camp {
   display: flex;
   flex-direction: column;
@@ -91,7 +94,6 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 168, 0.12);
 }
 
-.camp input[disabled],
 .camp input:disabled {
   background: #eef1f6;
   color: var(--text-muted);
@@ -104,6 +106,34 @@
   line-height: 1.5;
 }
 
+/* ── Stare CIF ── */
+.stare-cif {
+  font-size: 12px;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  display: inline-block;
+}
+
+.stare-finalizat {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.stare-respins {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.stare-necunoscuta {
+  background: #f8fafc;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+/* ── Warning ── */
 .warning-box {
   background: var(--warning-bg);
   border: 1px solid var(--warning-border);
@@ -125,6 +155,7 @@
   padding: 2px 0;
 }
 
+/* ── Tabel activități ── */
 .tabel-activitati {
   width: 100%;
   border-collapse: collapse;
@@ -145,12 +176,17 @@
 .tabel-activitati th:first-child { border-radius: 6px 0 0 0; }
 .tabel-activitati th:last-child { border-radius: 0 6px 0 0; }
 
+.col-nr { width: 50px; }
+.col-caen { width: 110px; }
+.col-actiune { width: 40px; }
+
 .tabel-activitati td {
   padding: 8px 6px;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
-  position: relative;
 }
+
+.td-relativ { position: relative; }
 
 .tabel-activitati tr:hover td {
   background: #f8fafc;
@@ -181,6 +217,7 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 168, 0.1);
 }
 
+/* ── Dropdown autocomplete ── */
 .dropdown-autocomplete {
   position: absolute;
   z-index: 100;
@@ -213,6 +250,7 @@
   font-size: 12px;
 }
 
+/* ── Butoane ── */
 .btn-sterge {
   background: none;
   border: 1px solid #fca5a5;
@@ -240,6 +278,7 @@
 }
 .btn-adauga:hover { background: #eff6ff; }
 
+/* ── Acțiuni ── */
 .actiuni {
   display: flex;
   align-items: center;

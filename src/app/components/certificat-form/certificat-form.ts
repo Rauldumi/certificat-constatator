@@ -1,4 +1,4 @@
-import { Component, input, OnInit, effect } from '@angular/core';
+import { Component, input, OnInit, effect, ChangeDetectorRef } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CaenItem } from '../../models/caen-item';
 
@@ -23,7 +23,11 @@ export class CertificatForm implements OnInit{
 
   caenFiltratcod: CaenItem[] =[];
   caenFiltratDenumire: CaenItem[] =[];
-  warningCertificate: {nrInregistrare: any, denumire: string, stare: string}[] = [];
+  warningCertificate: {
+    nrInregistrare: any, 
+    denumire: string, 
+    stare: string}[] = [];
+
   tipuriDocumente = [
     'Certificat Constatator',
     'Autorizație de Funcționare',
@@ -34,9 +38,11 @@ export class CertificatForm implements OnInit{
     {rol: 'Inspector Adjunct Șef' , nume: 'Ionescu Vasile'}
   ]
 
+  stareCif: string = '';
+
   formular: FormGroup;
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) {
     this.formular = this.fb.group({
       tipDocument: ['Certificat Constatator', Validators.required],
       nrSerie: [{value: 0, disabled: true}],
@@ -133,13 +139,20 @@ export class CertificatForm implements OnInit{
     const cif = this.formular.get('cif')?.value;
     if(!cif) return;
 
+    this.stareCif = '';
+    this.warningCertificate = [];
+
     window.electron.invoke('get-angajator-by-cif', cif)
       .then(result => {
         if(result.success) {
           this.formular.patchValue({
             denumireAngajator: result.data.denumire
           });
+          this.stareCif = result.data.stare;
+        } else {
+          this.stareCif = '';
         }
+        this.cdr.detectChanges();
       });
 
       window.electron.invoke('get-certificate-by-cif', cif)
@@ -149,6 +162,7 @@ export class CertificatForm implements OnInit{
         } else {
           this.warningCertificate = [];
         }
+        this.cdr.detectChanges();
       })
   }
 }

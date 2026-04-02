@@ -44,6 +44,16 @@
         <input formControlName="denumireAngajator">
       </div>
     </div>
+
+    @if (stareCif) {
+      <div class="stare-cif"
+           [class.stare-finalizat]="stareCif.toUpperCase() === 'FINALIZAT'"
+           [class.stare-respins]="stareCif.toUpperCase() === 'RESPINS'"
+           [class.stare-necunoscuta]="stareCif === 'Necunoscută'">
+        Stare ultimul certificat: <strong>{{ stareCif }}</strong>
+      </div>
+    }
+
     @if (warningCertificate.length > 0) {
       <div class="warning-box">
         <div class="warning-titlu">⚠️ {{ warningCertificate.length }} certificate active pentru acest CIF</div>
@@ -59,18 +69,18 @@
     <table class="tabel-activitati" formArrayName="activitati">
       <thead>
         <tr>
-          <th style="width: 50px;">Nr.</th>
+          <th class="col-nr">Nr.</th>
           <th>Denumire Activitate</th>
-          <th style="width: 110px;">Cod CAEN</th>
+          <th class="col-caen">Cod CAEN</th>
           <th>Adresă</th>
-          <th style="width: 40px;"></th>
+          <th class="col-actiune"></th>
         </tr>
       </thead>
       <tbody>
         @for (row of activitati.controls; track row; let i = $index) {
           <tr [formGroupName]="i">
             <td><div class="nr-crt">{{ i + 1 }}</div></td>
-            <td style="position: relative;">
+            <td class="td-relativ">
               <input
                 formControlName="denumireActivitate"
                 (input)="filtreazaDenumire($any($event.target).value)"
@@ -85,7 +95,7 @@
                 </div>
               }
             </td>
-            <td style="position: relative;">
+            <td class="td-relativ">
               <input
                 formControlName="codCaen"
                 (input)="filtreazaCaen($any($event.target).value)"

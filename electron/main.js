@@ -97,7 +97,8 @@ app.whenReady().then(() => {
                 if(cifRow && cifRow.toString().trim() === cif.toString().trim()) {
                     rezultat = {
                         cif: cifRow.toString().trim(),
-                        denumire: row.getCell(7).value?.toString().trim() || ''
+                        denumire: row.getCell(7).value?.toString().trim() || '',
+                        stare: row.getCell(8).value?.toString().trim() || 'Necunoscută'
                     };
                 }
             });
