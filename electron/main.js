@@ -124,9 +124,10 @@ app.whenReady().then(() => {
                 sheet.eachRow((row, rowNumber) => {
                     if(rowNumber === 1) return;
                     const cifRow = row.getCell(6).value;
-                    const stare = row.getCell(8).value?.toString().toUpperCase();
+                    const stareNormalizata = row.getCell(8).value?.toString().trim().toUpperCase() ?? '';
+                    const esteActiv = stareNormalizata !== 'FINALIZAT' && stareNormalizata !== 'RESPINS';
 
-                    if(cifRow && cifRow.toString().trim() === cif.toString().trim() && stare === 'FINALIZAT') {
+                    if(cifRow && cifRow.toString().trim() === cif.toString().trim() && esteActiv) {
                         certificate.push({
                             nrInregistrare: row.getCell(4).value,
                             denumire: row.getCell(7).value?.toString().trim() || '',

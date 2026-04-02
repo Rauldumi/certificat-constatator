@@ -1,139 +1,144 @@
 <form [formGroup]="formular">
-    <div>
-        <label>Tip Document:</label>
+
+  <div class="sectiune">
+    <p class="sectiune-titlu">Identificare Document</p>
+    <div class="row row-4">
+      <div class="camp">
+        <label>Tip Document</label>
         <select formControlName="tipDocument">
-            @for(tip of tipuriDocumente; track $index) {
-                <option [value]="tip">{{ tip}}</option>
-            }
+          @for (tip of tipuriDocumente; track $index) {
+            <option [value]="tip">{{ tip }}</option>
+          }
         </select>
-    </div>
-    <div>
-        <label>Nr. Serie:</label>
+      </div>
+      <div class="camp">
+        <label>Nr. Serie</label>
         <input formControlName="nrSerie">
-    </div>
-
-    <div>
-        <label>Nr. Certificat:</label>
+      </div>
+      <div class="camp">
+        <label>Nr. Certificat</label>
         <input formControlName="nrCertificat">
-    </div>
-
-    <div>
-        <label>Data:</label>
+      </div>
+      <div class="camp">
+        <label>Data</label>
         <input formControlName="data" placeholder="DD.MM.YYYY">
+      </div>
     </div>
-
-    <div>
-        <label>Text început document:</label>
-        <textarea formControlName="textInceput" rows="4" style="width: 100%"></textarea>
+    <div class="row row-1">
+      <div class="camp">
+        <label>Text început document</label>
+        <textarea formControlName="textInceput" rows="3"></textarea>
+      </div>
     </div>
+  </div>
 
-    <div>
-        <label>CIF:</label>
+  <div class="sectiune">
+    <p class="sectiune-titlu">Angajator</p>
+    <div class="row row-2">
+      <div class="camp">
+        <label>CIF</label>
         <input formControlName="cif" (blur)="cautaAngajator()">
-        @if(warningCertificate.length > 0) {
-            <div style="color: orange; border: 1px solid orange; padding: 8px">
-                Accest CIF are {{ warningCertificate.length }} certificate active în bază!
-                @for (cert of warningCertificate; track $index) {
-                    <div>Nr. {{ cert.nrInregistrare }} - {{ cert.denumire }}</div>
-                } 
-            </div>
-        }
-    </div>
-
-    <div>
-        <label>Denumire Angajator:</label>
+      </div>
+      <div class="camp">
+        <label>Denumire Angajator</label>
         <input formControlName="denumireAngajator">
+      </div>
     </div>
-
-    <table formArrayName="activitati">
-        <thead>
-            <tr>
-                <th>Nr. Crt</th>
-                <th>Denumire Activitate</th>
-                <th>CAEN</th>
-                <th>Adresă</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @for (row of activitati.controls; track row; let i = $index) {
-                <tr [formGroupName]="i">
-                    <td>{{ i + 1 }}</td>
-                    <td style="position: relative;">
-                        <input 
-                            formControlName="denumireActivitate"
-                            (input)="filtreazaDenumire($any($event.target).value)"
-                            autocomplete="off">
-                        @if (caenFiltratDenumire.length > 0) {
-                            <div style="position: absolute; z-index: 100; background: white; 
-                                        border: 1px solid #ccc; max-height: 200px; 
-                                        overflow-y: auto; width: 400px;">
-                            @for (item of caenFiltratDenumire; track $index) {
-                                <div style="padding: 4px 8px; cursor: pointer;"
-                                    (mousedown)="selecteazaCaen(item, i)">
-                                <strong>{{item.cod}}</strong> — {{item.denumire}}
-                                </div>
-                            }
-                            </div>
-                        }
-                        </td>
-                    <td style="position: relative;">
-                        <input 
-                            formControlName="codCaen" 
-                            (input)="filtreazaCaen($any($event.target).value)"
-                            autocomplete="off">
-                        @if (caenFiltratcod.length > 0) {
-                            <div style="position: absolute; z-index: 100; background: white; 
-                                        border: 1px solid #ccc; max-height: 200px; 
-                                        overflow-y: auto; width: 400px;">
-                            @for (item of caenFiltratcod; track $index) {
-                                <div style="padding: 4px 8px; cursor: pointer;"
-                                    (mousedown)="selecteazaCaen(item, i)">
-                                <strong>{{item.cod}}</strong> — {{item.denumire}}
-                                </div>
-                            }
-                            </div>
-                        }
-                        </td>
-                    <td><input formControlName="adresa"></td>
-                    <td><button (click)="stergeActivitate(i)">-</button></td>
-                </tr>
-            }
-        </tbody>
-    </table>
-
-    <button type="button" (click)="adaugaActivitate()">+ Adauga activitate</button>
-
-    <hr>
-
-    <div>
-        <label>Semnează (Inspector Șef / Adjunct):</label>
-        <select formControlName="semnatar">
-            @for(s of semnatari; track $index) {
-                <option [value]="s.nume">{{ s.rol }} - {{ s.nume }}</option>
-            }
-        </select>
-    </div>
-
-    <div>
-        <label>Inspector care întocmește:</label>
-        <input formControlName="inspectorIntocmit" placeholder="Nume Inspector">
-    </div>
-
-    <hr>
-
-    @if(warningCertificate.length > 0) {
-        <p style="color: red;">
-             ⚠️ Nu poți valida - există {{ warningCertificate.length }} certificate active pentru acest CIF. Anulează-le mai întâi. 
-        </p>
+    @if (warningCertificate.length > 0) {
+      <div class="warning-box">
+        <div class="warning-titlu">⚠️ {{ warningCertificate.length }} certificate active pentru acest CIF</div>
+        @for (cert of warningCertificate; track $index) {
+          <div class="cert-item">• Nr. {{ cert.nrInregistrare }} — {{ cert.denumire }}</div>
+        }
+      </div>
     }
+  </div>
 
-    <div>
-        <button type="button" [disabled]="!poateValida" (click)="valideaza()">
-            ✅ Validează
-        </button>
-        <button type="button" [disabled]="!formular.valid">
-            🖨️ Printează
-        </button>
+  <div class="sectiune">
+    <p class="sectiune-titlu">Activități Declarate</p>
+    <table class="tabel-activitati" formArrayName="activitati">
+      <thead>
+        <tr>
+          <th style="width: 50px;">Nr.</th>
+          <th>Denumire Activitate</th>
+          <th style="width: 110px;">Cod CAEN</th>
+          <th>Adresă</th>
+          <th style="width: 40px;"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of activitati.controls; track row; let i = $index) {
+          <tr [formGroupName]="i">
+            <td><div class="nr-crt">{{ i + 1 }}</div></td>
+            <td style="position: relative;">
+              <input
+                formControlName="denumireActivitate"
+                (input)="filtreazaDenumire($any($event.target).value)"
+                autocomplete="off">
+              @if (caenFiltratDenumire.length > 0) {
+                <div class="dropdown-autocomplete">
+                  @for (item of caenFiltratDenumire; track $index) {
+                    <div class="item" (mousedown)="selecteazaCaen(item, i)">
+                      <strong>{{ item.cod }}</strong> — {{ item.denumire }}
+                    </div>
+                  }
+                </div>
+              }
+            </td>
+            <td style="position: relative;">
+              <input
+                formControlName="codCaen"
+                (input)="filtreazaCaen($any($event.target).value)"
+                autocomplete="off">
+              @if (caenFiltratcod.length > 0) {
+                <div class="dropdown-autocomplete">
+                  @for (item of caenFiltratcod; track $index) {
+                    <div class="item" (mousedown)="selecteazaCaen(item, i)">
+                      <strong>{{ item.cod }}</strong> — {{ item.denumire }}
+                    </div>
+                  }
+                </div>
+              }
+            </td>
+            <td><input formControlName="adresa"></td>
+            <td><button class="btn-sterge" type="button" (click)="stergeActivitate(i)">✕</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <button class="btn-adauga" type="button" (click)="adaugaActivitate()">+ Adaugă activitate</button>
+  </div>
+
+  <div class="sectiune">
+    <p class="sectiune-titlu">Semnătură</p>
+    <div class="row row-2">
+      <div class="camp">
+        <label>Semnează</label>
+        <select formControlName="semnatar">
+          @for (s of semnatari; track $index) {
+            <option [value]="s.nume">{{ s.rol }} — {{ s.nume }}</option>
+          }
+        </select>
+      </div>
+      <div class="camp">
+        <label>Inspector care întocmește</label>
+        <input formControlName="inspectorIntocmit" placeholder="Nume Inspector">
+      </div>
     </div>
+  </div>
+
+  <div class="sectiune">
+    <div class="actiuni">
+      <button class="btn-primary" type="button" [disabled]="!poateValida" (click)="valideaza()">
+        ✅ Validează
+      </button>
+      <button class="btn-secondary" type="button" [disabled]="!formular.valid">
+        🖨️ Printează
+      </button>
+      @if (warningCertificate.length > 0) {
+        <span class="blocat-msg">Anulează certificatele active înainte de a valida</span>
+      }
+    </div>
+  </div>
+
 </form>
