@@ -141,6 +141,33 @@ app.whenReady().then(() => {
                 return {success: false, error: error.message};
             }
         });
+
+        ipcMain.handle('save-certificate', async (event, data) => {
+            try {
+                const workbook = new ExcelJS.Workbook();
+                const filePath = path.join(__dirname, '../data/Certificate_Autorizatii_Finalizat.xlsx');
+                await workbook.xlsx.readFile(filePath);
+
+                const sheet = workbook.worksheets[0];
+
+                sheet.insertRow(2, [
+                    null,
+                    null,
+                    null,
+                    data.nrCertificat,
+                    data.data,
+                    data.cif,
+                    data.denumireAngajator,
+                    'Activ',
+                    'Program',
+                ]);
+
+                await workbook.xlsx.writeFile(filePath);
+                return {success: true};
+            } catch (error) {
+                return {success: false, error: error.message}
+            }
+        })
     createWindow();
 });
 

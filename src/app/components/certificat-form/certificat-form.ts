@@ -38,6 +38,8 @@ export class CertificatForm implements OnInit{
     {rol: 'Inspector Adjunct Șef' , nume: 'Ionescu Vasile'}
   ]
 
+  salvareStatus: 'idle' | 'success' | 'error' = 'idle';
+
   stareCif: string = '';
 
   formular: FormGroup;
@@ -108,7 +110,22 @@ export class CertificatForm implements OnInit{
   
   valideaza() {
     if(!this.poateValida) return;
-    console.log('Formular valid, date:', this.formular.getRawValue());
+
+    const date = this.formular.getRawValue();
+
+    window.electron.invoke('save-certificate', {
+      nrCertificat: date.nrCertificat,
+      data: date.data,
+      cif: date.cif,
+      denumireAngajator: date.denumireAngajator
+    }).then(result => {
+      if (result.success) {
+        this.salvareStatus = 'success';
+      } else {
+        this.salvareStatus = 'error';
+      }
+      this.cdr.detectChanges();
+    })
   }
 
   filtreazaCaen(cod: string) {

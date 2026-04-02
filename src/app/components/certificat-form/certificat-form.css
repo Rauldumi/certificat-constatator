@@ -320,3 +320,15 @@
   color: var(--danger);
   font-weight: 500;
 }
+
+.status-success {
+    font-size: 13px;
+    color: var(--success);
+    font-weight: 600;
+}
+
+.status-error {
+    font-size: 13px;
+    color: var(--danger);
+    font-weight: 600
+}

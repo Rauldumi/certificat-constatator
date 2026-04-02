@@ -145,6 +145,14 @@
       <button class="btn-secondary" type="button" [disabled]="!formular.valid">
         🖨️ Printează
       </button>
+      @if(salvareStatus === 'success') {
+        <span class="status-success">✅ Certificat salvat cu succes!</span>
+      }
+
+      @if(salvareStatus === 'error') {
+        <span class="status-error">❌ Eroare la salvare. Încearcă din nou.</span>
+      }
+
       @if (warningCertificate.length > 0) {
         <span class="blocat-msg">Anulează certificatele active înainte de a valida</span>
       }
