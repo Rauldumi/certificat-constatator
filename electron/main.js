@@ -44,9 +44,15 @@ app.whenReady().then(() => {
 
         sheet.eachRow((row, rowNumber) => {
         if (rowNumber === 1) return; 
-        const val = row.getCell(1).value;
-        if (val && Number(val) > lastNr) {
-            lastNr = Number(val);
+
+        const valA = row.getCell(1).value;
+        const valD = row.getCell(4).value;
+
+        if (valA && Number(valA) > lastNr) {
+            lastNr = Number(valA);
+        }
+        if(valD && Number(valD) > lastNr) {
+            lastNr = Number(valD);
         }
         });
 
