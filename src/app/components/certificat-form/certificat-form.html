@@ -131,8 +131,12 @@
         </select>
       </div>
       <div class="camp">
-        <label>Inspector care întocmește</label>
-        <input formControlName="inspectorIntocmit" placeholder="Nume Inspector">
+        <label>Inspector SSM care întocmește</label>
+        <select formControlName="inspectorIntocmit">
+            @for(inspector of inspectoriSSM; track $index) {
+                <option [value]="inspector">{{ inspector}}</option>
+            }
+        </select>
       </div>
     </div>
   </div>

@@ -38,6 +38,21 @@ export class CertificatForm implements OnInit{
     {rol: 'Inspector Adjunct Șef' , nume: 'Ionescu Vasile'}
   ]
 
+  inspectoriSSM = [
+    'Marin Cristian',
+    'Stoica Elena',
+    'Dumitru Florin',
+    'Constantin Maria',
+    'Diaconu Radu',
+    'Tudor Ioana',
+    'Stan Carmen',
+    'Neagu Adrian',
+    'Matei Laura',
+    'Voicu Bogdan',
+    'Sava Mihai',
+    'Barbu Cosmin',
+  ]
+
   salvareStatus: 'idle' | 'success' | 'error' = 'idle';
 
   stareCif: string = '';
