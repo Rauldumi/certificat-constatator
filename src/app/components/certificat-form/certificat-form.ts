@@ -95,6 +95,15 @@ export class CertificatForm implements OnInit{
   stergeActivitate(index: number) {
     this.activitati.removeAt(index);
   }
+  
+  get poateValida(): boolean {
+    return this.formular.valid && this.warningCertificate.length === 0;
+  }
+  
+  valideaza() {
+    if(!this.poateValida) return;
+    console.log('Formular valid, date:', this.formular.getRawValue());
+  }
 
   filtreazaCaen(cod: string) {
     if(!cod) {this.caenFiltratcod = []; return; }

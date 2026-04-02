@@ -119,4 +119,21 @@
         <label>Inspector care întocmește:</label>
         <input formControlName="inspectorIntocmit" placeholder="Nume Inspector">
     </div>
+
+    <hr>
+
+    @if(warningCertificate.length > 0) {
+        <p style="color: red;">
+             ⚠️ Nu poți valida - există {{ warningCertificate.length }} certificate active pentru acest CIF. Anulează-le mai întâi. 
+        </p>
+    }
+
+    <div>
+        <button type="button" [disabled]="!poateValida" (click)="valideaza()">
+            ✅ Validează
+        </button>
+        <button type="button" [disabled]="!formular.valid">
+            🖨️ Printează
+        </button>
+    </div>
 </form>
