@@ -25,7 +25,6 @@
   padding: 24px;
 }
 
-/* ── Secțiuni ── */
 .sectiune {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -46,7 +45,6 @@
   border-bottom: 1px solid var(--border);
 }
 
-/* ── Grid ── */
 .row {
   display: grid;
   gap: 16px;
@@ -56,7 +54,6 @@
 .row-2 { grid-template-columns: 1fr 1fr; }
 .row-1 { grid-template-columns: 1fr; }
 
-/* ── Câmpuri ── */
 .camp {
   display: flex;
   flex-direction: column;
@@ -106,7 +103,6 @@
   line-height: 1.5;
 }
 
-/* ── Stare CIF ── */
 .stare-cif {
   font-size: 12px;
   margin-top: 8px;
@@ -133,7 +129,6 @@
   border: 1px solid var(--border);
 }
 
-/* ── Warning ── */
 .warning-box {
   background: var(--warning-bg);
   border: 1px solid var(--warning-border);
@@ -155,7 +150,6 @@
   padding: 2px 0;
 }
 
-/* ── Tabel activități ── */
 .tabel-activitati {
   width: 100%;
   border-collapse: collapse;
@@ -217,7 +211,6 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 168, 0.1);
 }
 
-/* ── Dropdown autocomplete ── */
 .dropdown-autocomplete {
   position: absolute;
   z-index: 100;
@@ -250,7 +243,6 @@
   font-size: 12px;
 }
 
-/* ── Butoane ── */
 .btn-sterge {
   background: none;
   border: 1px solid #fca5a5;
@@ -278,7 +270,6 @@
 }
 .btn-adauga:hover { background: #eff6ff; }
 
-/* ── Acțiuni ── */
 .actiuni {
   display: flex;
   align-items: center;
@@ -331,4 +322,202 @@
     font-size: 13px;
     color: var(--danger);
     font-weight: 600
+}
+
+.print-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background: rgba(0,0,0,0.6);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 24px 0;
+}
+
+.print-modal {
+  background: #f0f0f0;
+  border-radius: 8px;
+  padding: 20px;
+  width: 820px;
+  max-width: 95vw;
+}
+
+.print-actiuni {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  justify-content: flex-end;
+}
+
+.print-document {
+  background: white;
+  padding: 40px 50px;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 12pt;
+  color: black;
+  position: relative;
+  min-height: auto;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+
+.print-serie {
+  position: absolute;
+  top: 20px;
+  right: 40px;
+  text-align: center;
+}
+
+.print-serie-simplu {
+    position: absolute;
+    top: 20px;
+    right: 40px;
+    font-size: 9pt;
+    text-align: center;
+    font-family: 'Times New Roman', Times, serif;    
+}
+
+.print-serie-bh {
+  font-weight: bold;
+  font-size: 11pt;
+}
+
+.print-serie-nr {
+  font-size: 7pt;
+}
+
+.print-header-oval {
+  text-align: center;
+  margin: 0 auto 20px;
+  width: 80%;
+}
+
+.print-header-text p {
+  margin: 2px 0;
+  font-size: 10pt;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.print-header-text p:last-child {
+  font-weight: normal;
+  font-size: 9pt;
+}
+
+.print-titlu {
+  text-align: center;
+  font-size: 13pt;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin: 20px 0;
+  text-decoration: underline;
+}
+
+.print-text-inceput {
+  text-align: justify;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.print-persoana {
+  text-align: justify;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.print-tabel {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 24px;
+  font-size: 10pt;
+}
+
+.print-tabel th,
+.print-tabel td {
+  border: 1px solid black;
+  padding: 6px 8px;
+  vertical-align: top;
+}
+
+.print-tabel th {
+  background: #e8e8e8;
+  text-align: center;
+  font-weight: bold;
+  font-size: 9pt;
+}
+
+.print-th-nr { width: 45px; }
+.print-th-caen { width: 55px; }
+.print-td-center { text-align: center; }
+
+.print-semnatura {
+  display: flex;
+  justify-content: center;
+  margin: 30px 0 10px;
+}
+
+.print-semnatura-bloc {
+  text-align: center;
+  width: 200px;
+}
+
+.print-semnatura-bloc p {
+  margin: 4px 0;
+  font-size: 10pt;
+}
+
+.print-stampila-cerc {
+  display: none
+}
+
+.print-stampila-interior {
+  width: 70px;
+  height: 70px;
+  border: 1px solid #aaa;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.print-stampila-text {
+  font-size: 9pt;
+  color: #aaa;
+  margin: 0 !important;
+}
+
+.print-inspector {
+  text-align: right;
+  margin-top: -80px;
+  font-size: 10pt;
+}
+
+.print-inspector p {
+  margin: 2px 0;
+}
+
+.print-data-eliberarii {
+  position: static;
+  bottom: 40px;
+  left: 50px;
+  font-size: 10pt;
+}
+
+.print-data-eliberarii p {
+  margin: 2px 0;
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #print-document, #print-document * { visibility: visible; }
+  #print-document {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    padding: 20mm 25mm;
+    box-shadow: none;
+  }
+  .print-actiuni { display: none; }
 }

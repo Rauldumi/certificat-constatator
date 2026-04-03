@@ -1,10 +1,11 @@
 import { Component, input, OnInit, effect, ChangeDetectorRef } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CaenItem } from '../../models/caen-item';
+import { UpperCasePipe } from '@angular/common';
 
 @Component({
   selector: 'app-certificat-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, UpperCasePipe],
   templateUrl: './certificat-form.html',
   styleUrl: './certificat-form.css',
 })
@@ -13,6 +14,7 @@ export class CertificatForm implements OnInit{
   nrCertificat = input<number>(0);
   nrSerie = input<number>(0);
   caenList = input<CaenItem[]>([]);
+  window = window;
 
   ngOnInit() {
     this.adaugaActivitate();
@@ -56,6 +58,7 @@ export class CertificatForm implements OnInit{
   salvareStatus: 'idle' | 'success' | 'error' = 'idle';
 
   stareCif: string = '';
+  showPrintPreview = false;
 
   formular: FormGroup;
 
@@ -70,7 +73,7 @@ export class CertificatForm implements OnInit{
       denumireAngajator: ['', Validators.required],
       semnatar:['Popescu Ion', Validators.required],
       inspectorIntocmit: ['', Validators.required],
-      activitati: this.fb.array([])
+      activitati: this.fb.array([]),
     });
         effect(() => {
           this.caenList();
@@ -196,5 +199,25 @@ export class CertificatForm implements OnInit{
         }
         this.cdr.detectChanges();
       })
+  }
+
+  getDataEliberarii(): string {
+  const dataVal = this.formular.getRawValue().data;
+  if (!dataVal || typeof dataVal !== 'string') return '';
+  
+  const parts = dataVal.split('.');
+  if (parts.length !== 3) return dataVal;
+  
+  const luni = ['ianuarie','februarie','martie','aprilie','mai','iunie',
+                 'iulie','august','septembrie','octombrie','noiembrie','decembrie'];
+  const zi = parseInt(parts[0]);
+  const lunaIndex = parseInt(parts[1].toUpperCase()) - 1;
+  const an = parts[2];
+  return `Ziua ${zi} luna ${luni[lunaIndex]} anul ${an}`;
+}
+
+  getSemnatarRol(): string {
+    const s = this.semnatari.find(x => x.nume === this.formular.get('semnatar')?.value);
+    return s ? s.rol : '';
   }
 }
