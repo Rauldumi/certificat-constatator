@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const ExcelJS = require('exceljs');
+const fs = require('fs');
 
 let mainWindow;
 
@@ -174,6 +175,46 @@ app.whenReady().then(() => {
                 return {success: false, error: error.message}
             }
         })
+
+        ipcMain.handle('print-content', async (event, htmlContent) => {
+        return new Promise(async (resolve) => {
+            const printWindow = new BrowserWindow({
+            width: 800,
+            height: 1000,
+            show: false,
+            webPreferences: {
+                nodeIntegration: false,
+                contextIsolation: true,
+            }
+            });
+
+            const fullHtml = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <style>
+                body { margin: 0; padding: 20mm 25mm; font-family: 'Times New Roman', Times, serif; font-size: 12pt; color: black; }
+                </style>
+            </head>
+            <body>${htmlContent}</body>
+            </html>
+            `;
+
+            const tempPath = path.join(app.getPath('temp'), 'print-certificat.html');
+            fs.writeFileSync(tempPath, fullHtml, 'utf-8');
+
+            printWindow.webContents.once('did-finish-load', () => {
+            printWindow.webContents.print({ silent: false, printBackground: true }, (success) => {
+                printWindow.close();
+                try { fs.unlinkSync(tempPath); } catch(e) {}
+                resolve({ success: true }); 
+            });
+            });
+
+            await printWindow.loadFile(tempPath);
+        });
+        });
     createWindow();
 });
 

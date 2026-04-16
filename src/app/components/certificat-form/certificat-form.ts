@@ -59,6 +59,7 @@ export class CertificatForm implements OnInit{
 
   stareCif: string = '';
   showPrintPreview = false;
+  activeExemplar: 1 | 2 = 1;
 
   formular: FormGroup;
 
@@ -219,5 +220,99 @@ export class CertificatForm implements OnInit{
   getSemnatarRol(): string {
     const s = this.semnatari.find(x => x.nume === this.formular.get('semnatar')?.value);
     return s ? s.rol : '';
+  }
+
+  getPrintHtml(exemplar: 1 | 2): string {
+    const date = this.formular.getRawValue();
+    const activitatiRows = this.activitati.controls.map((row, i) => `
+      <tr>
+        <td style="text-align:center;border:1px solid black;padding:6px">${i + 1}.</td>
+        <td style="border:1px solid black;padding:6px">${row.get('denumireActivitate')?.value}</td>
+        <td style="text-align:center;border:1px solid black;padding:6px">${row.get('codCaen')?.value}</td>
+        <td style="border:1px solid black;padding:6px">${row.get('adresa')?.value}</td>
+      </tr>
+    `).join('');
+
+    const semnaturaHtml = exemplar === 1 ? `
+      <div style="margin-top:50px;margin-bottom:40px">
+        <div style="display:flex;gap:80px">
+          <span style="min-width:200px">${date.semnatar}</span>
+          <span>${this.getSemnatarRol()}<br>Inspecția Muncii</span>
+        </div>
+      </div>
+    ` : `
+      <div style="margin-top:50px;margin-bottom:40px;display:flex;flex-direction:column;gap:24px">
+        <div style="display:flex;gap:80px">
+          <span style="min-width:200px">Ion Popescu</span>
+          <span>Inspector Șef<br>Inspecția Muncii</span>
+        </div>
+        <div style="display:flex;gap:80px">
+          <span style="min-width:200px">Vasile Ionescu</span>
+          <span>Inspector Șef adjunct<br>Inspecția Muncii</span>
+        </div>
+        <div style="display:flex;gap:80px">
+          <span style="min-width:200px">${date.inspectorIntocmit}</span>
+          <span>Inspector de muncă<br>Control Securitate și Sănătate în Muncă</span>
+        </div>
+      </div>
+    `;
+
+    return `
+      <div style="position:relative">
+        <div style="position:absolute;top:0;right:0;font-size:9pt;text-align:center">
+          Seria BH nr. ${date.nrCertificat}
+        </div>
+        <div style="text-align:center;margin-bottom:20px">
+          <p style="margin:2px 0;font-weight:bold;text-transform:uppercase">ROMÂNIA</p>
+          <p style="margin:2px 0;font-weight:bold;text-transform:uppercase">MINISTERUL MUNCII, FAMILIEI, TINERETULUI ȘI SOLIDARITĂȚII SOCIALE</p>
+          <p style="margin:2px 0;font-size:9pt;text-transform:uppercase">INSPECȚIA MUNCII</p>
+        </div>
+        <h2 style="text-align:center;font-size:13pt;font-weight:bold;text-transform:uppercase;text-decoration:underline;margin:20px 0">
+          ${date.tipDocument.toUpperCase()} NR. ${date.nrCertificat}/${date.data}
+        </h2>
+        <p style="text-align:justify;line-height:1.5;margin-bottom:12px">${date.textInceput}</p>
+        <p style="text-align:justify;line-height:1.5;margin-bottom:8px">
+          Persoana juridică: <strong>${date.denumireAngajator.toUpperCase()}</strong>
+          cu sediul: ${this.activitati.at(0)?.get('adresa')?.value || ''}.
+        </p>
+        <p style="text-align:justify;line-height:1.5;margin-bottom:8px">
+          Prezentul certificat constatator atestă că s-a înregistrat declarația pe propria răspundere
+          conform căreia: <strong>${date.denumireAngajator.toUpperCase()}</strong>
+          îndeplinește condițiile de funcționare specifice securității și sănătății în muncă
+          pentru activitatea/activitățile declarate:
+        </p>
+        <table style="width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:10pt">
+          <thead>
+            <tr>
+              <th style="border:1px solid black;padding:6px;background:#e8e8e8;text-align:center;width:45px">Nr.<br>crt.</th>
+              <th style="border:1px solid black;padding:6px;background:#e8e8e8;text-align:center">Denumirea activității</th>
+              <th style="border:1px solid black;padding:6px;background:#e8e8e8;text-align:center;width:55px">Cod<br>CAEN</th>
+              <th style="border:1px solid black;padding:6px;background:#e8e8e8;text-align:center">Adresa la care se desfășoară activitatea</th>
+            </tr>
+          </thead>
+          <tbody>${activitatiRows}</tbody>
+        </table>
+        ${semnaturaHtml}
+        <div style="font-size:10pt;margin-top:20px">
+          <p style="margin:2px 0">Data eliberării</p>
+          <p style="margin:2px 0">${this.getDataEliberarii()}</p>
+        </div>
+      </div>
+    `;
+  }
+
+  tiparesteCurent() {
+    const html = this.getPrintHtml(this.activeExemplar);
+    window.electron.invoke('print-content', html);
+  }
+
+  tiparasteAmbele() {
+    const html1 = this.getPrintHtml(1);
+    const html2 = this.getPrintHtml(2);
+    window.electron.invoke('print-content', html1).then(() => {
+      setTimeout(() => {
+        window.electron.invoke('print-content', html2);
+      }, 1000);
+    });
   }
 }

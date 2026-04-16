@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('electron', {
       'get-certificate-by-cif',
       'get-certificates-by-cui',
       'save-certificate',
+      'print-content',
     ];
     if (allowedChannels.includes(channel)) {
       return ipcRenderer.invoke(channel, ...args);

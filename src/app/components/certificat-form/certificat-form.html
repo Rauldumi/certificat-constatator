@@ -133,9 +133,9 @@
       <div class="camp">
         <label>Inspector SSM care întocmește</label>
         <select formControlName="inspectorIntocmit">
-            @for(inspector of inspectoriSSM; track $index) {
-                <option [value]="inspector">{{ inspector}}</option>
-            }
+          @for (inspector of inspectoriSSM; track $index) {
+            <option [value]="inspector">{{ inspector }}</option>
+          }
         </select>
       </div>
     </div>
@@ -149,14 +149,12 @@
       <button class="btn-secondary" type="button" [disabled]="!formular.valid" (click)="showPrintPreview = true">
         🖨️ Printează
       </button>
-      @if(salvareStatus === 'success') {
+      @if (salvareStatus === 'success') {
         <span class="status-success">✅ Certificat salvat cu succes!</span>
       }
-
-      @if(salvareStatus === 'error') {
+      @if (salvareStatus === 'error') {
         <span class="status-error">❌ Eroare la salvare. Încearcă din nou.</span>
       }
-
       @if (warningCertificate.length > 0) {
         <span class="blocat-msg">Anulează certificatele active înainte de a valida</span>
       }
@@ -164,90 +162,121 @@
   </div>
 
   @if (showPrintPreview) {
-  <div class="print-overlay" (click)="showPrintPreview = false">
-    <div class="print-modal" (click)="$event.stopPropagation()">
+    <div class="print-overlay" (click)="showPrintPreview = false">
+      <div class="print-modal" (click)="$event.stopPropagation()">
 
-      <div class="print-actiuni">
-        <button class="btn-primary" (click)="window.print()">🖨️ Tipărește</button>
-        <button class="btn-secondary" (click)="showPrintPreview = false">✕ Închide</button>
-      </div>
-
-      <div class="print-document" id="print-document">
-
-        <div class="print-serie-simplu">
-            Seria BH nr. {{ formular.getRawValue().nrCertificat }}
-        </div>
-
-        <div class="print-header-oval">
-          <div class="print-header-text">
-            <p>ROMÂNIA</p>
-            <p>MINISTERUL MUNCII, FAMILIEI, TINERETULUI ȘI SOLIDARITĂȚII SOCIALE</p>
-            <p>INSPECȚIA MUNCII</p>
+        <div class="print-actiuni">
+          <div class="print-tabs">
+            <button class="print-tab" [class.print-tab-activ]="activeExemplar === 1"
+                    (click)="activeExemplar = 1">Exemplar 1</button>
+            <button class="print-tab" [class.print-tab-activ]="activeExemplar === 2"
+                    (click)="activeExemplar = 2">Exemplar 2</button>
+          </div>
+          <div class="print-actiuni-butoane">
+            <button class="btn-primary" (click)="tiparesteCurent()">🖨️ Tipărește acest exemplar</button>
+            <button class="btn-secondary" (click)="tiparasteAmbele()">🖨️ Tipărește ambele</button>
+            <button class="btn-secondary" (click)="showPrintPreview = false">✕ Închide</button>
           </div>
         </div>
 
-        <h2 class="print-titlu">
-          {{ formular.getRawValue().tipDocument | uppercase }} NR. {{ formular.getRawValue().nrCertificat }}/{{ formular.getRawValue().data }}
-        </h2>
+        <div class="print-document" id="print-document">
 
-        <p class="print-text-inceput">{{ formular.getRawValue().textInceput }}</p>
+          <div class="print-serie-simplu">
+            Seria BH nr. {{ formular.getRawValue().nrCertificat }}
+          </div>
 
-        <p class="print-persoana">
-          Persoana juridică: <strong>{{ formular.getRawValue().denumireAngajator | uppercase }}</strong> 
-          cu sediul: {{ activitati.at(0)?.get('adresa')?.value }}.
-        </p>
-        <p class="print-persoana">
-          Prezentul certificat constatator atestă că s-a înregistrat declarația pe propria răspundere 
-          conform căreia: <strong>{{ formular.getRawValue().denumireAngajator | uppercase }}</strong> 
-          îndeplinește condițiile de funcționare specifice securității și sănătății în muncă 
-          pentru activitatea/activitățile declarate:
-        </p>
+          <div class="print-header-oval">
+            <div class="print-header-text">
+              <p>ROMÂNIA</p>
+              <p>MINISTERUL MUNCII, FAMILIEI, TINERETULUI ȘI SOLIDARITĂȚII SOCIALE</p>
+              <p>INSPECȚIA MUNCII</p>
+            </div>
+          </div>
 
-        <table class="print-tabel">
-          <thead>
-            <tr>
-              <th class="print-th-nr">Nr.<br>crt.</th>
-              <th>Denumirea activității</th>
-              <th class="print-th-caen">Cod<br>CAEN</th>
-              <th>Adresa la care se desfășoară activitatea</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of activitati.controls; track row; let i = $index) {
+          <h2 class="print-titlu">
+            {{ formular.getRawValue().tipDocument | uppercase }} NR. {{ formular.getRawValue().nrCertificat }}/{{ formular.getRawValue().data }}
+          </h2>
+
+          <p class="print-text-inceput">{{ formular.getRawValue().textInceput }}</p>
+
+          <p class="print-persoana">
+            Persoana juridică: <strong>{{ formular.getRawValue().denumireAngajator | uppercase }}</strong>
+            cu sediul: {{ activitati.at(0)?.get('adresa')?.value }}.
+          </p>
+          <p class="print-persoana">
+            Prezentul certificat constatator atestă că s-a înregistrat declarația pe propria răspundere
+            conform căreia: <strong>{{ formular.getRawValue().denumireAngajator | uppercase }}</strong>
+            îndeplinește condițiile de funcționare specifice securității și sănătății în muncă
+            pentru activitatea/activitățile declarate:
+          </p>
+
+          <table class="print-tabel">
+            <thead>
               <tr>
-                <td class="print-td-center">{{ i + 1 }}.</td>
-                <td>{{ row.get('denumireActivitate')?.value }}</td>
-                <td class="print-td-center">{{ row.get('codCaen')?.value }}</td>
-                <td>{{ row.get('adresa')?.value }}</td>
+                <th class="print-th-nr">Nr.<br>crt.</th>
+                <th>Denumirea activității</th>
+                <th class="print-th-caen">Cod<br>CAEN</th>
+                <th>Adresa la care se desfășoară activitatea</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (row of activitati.controls; track row; let i = $index) {
+                <tr>
+                  <td class="print-td-center">{{ i + 1 }}.</td>
+                  <td>{{ row.get('denumireActivitate')?.value }}</td>
+                  <td class="print-td-center">{{ row.get('codCaen')?.value }}</td>
+                  <td>{{ row.get('adresa')?.value }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
 
-        <div class="print-semnatura">
-          <div class="print-semnatura-bloc">
-            <p>{{ getSemnatarRol() }}</p>
-            <div class="print-stampila-cerc">
-              <div class="print-stampila-interior">
-                <p class="print-stampila-text">L.S.</p>
+          @if (activeExemplar === 1) {
+            <div class="print-semnatura-sectiune">
+              <div class="print-semnatar-rand">
+                <span class="print-semnatar-nume">{{ formular.getRawValue().semnatar }}</span>
+                <span class="print-semnatar-rol">
+                  {{ getSemnatarRol() }}<br>
+                  Inspecția Muncii
+                </span>
               </div>
             </div>
-            <p><strong>{{ formular.getRawValue().semnatar }}</strong></p>
+          }
+
+          @if (activeExemplar === 2) {
+            <div class="print-semnatura-sectiune">
+              <div class="print-semnatar-rand">
+                <span class="print-semnatar-nume">Ion Popescu</span>
+                <span class="print-semnatar-rol">
+                  Inspector Șef<br>
+                  Inspecția Muncii
+                </span>
+              </div>
+              <div class="print-semnatar-rand">
+                <span class="print-semnatar-nume">Vasile Ionescu</span>
+                <span class="print-semnatar-rol">
+                  Inspector Șef adjunct<br>
+                  Inspecția Muncii
+                </span>
+              </div>
+              <div class="print-semnatar-rand">
+                <span class="print-semnatar-nume">{{ formular.getRawValue().inspectorIntocmit }}</span>
+                <span class="print-semnatar-rol">
+                  Inspector de muncă<br>
+                  Control Securitate și Sănătate în Muncă
+                </span>
+              </div>
+            </div>
+          }
+
+          <div class="print-data-eliberarii">
+            <p>Data eliberării</p>
+            <p>{{ getDataEliberarii() }}</p>
           </div>
-        </div>
 
-        <div class="print-inspector">
-          <p>Inspector SSM</p>
-          <p><strong>{{ formular.getRawValue().inspectorIntocmit }}</strong></p>
         </div>
-
-        <div class="print-data-eliberarii">
-          <p>Data eliberării</p>
-          <p>{{ getDataEliberarii() }}</p>
-        </div>
-
       </div>
     </div>
-  </div>
-}
+  }
+
 </form>

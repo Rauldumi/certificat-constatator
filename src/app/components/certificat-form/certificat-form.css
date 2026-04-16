@@ -350,6 +350,8 @@
   gap: 12px;
   margin-bottom: 16px;
   justify-content: flex-end;
+  justify-content: space-between;
+  align-items: flex-end;
 }
 
 .print-document {
@@ -509,15 +511,80 @@
   margin: 2px 0;
 }
 
-@media print {
-  body * { visibility: hidden; }
-  #print-document, #print-document * { visibility: visible; }
-  #print-document {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%;
-    padding: 20mm 25mm;
-    box-shadow: none;
-  }
-  .print-actiuni { display: none; }
+.print-tabs {
+  display: flex;
+  gap: 4px;
 }
+
+.print-tab {
+  padding: 8px 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius) var(--radius) 0 0;
+  cursor: pointer;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  color: var(--text-muted);
+  transition: all 0.15s;
+}
+
+.print-tab-activ {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.print-actiuni-butoane {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.print-semnatura-sectiune {
+  margin-top: 50px;
+  margin-bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.print-semnatar-rand {
+  display: flex;
+  align-items: flex-start;
+  gap: 80px;
+}
+
+.print-semnatar-nume {
+  font-size: 10pt;
+  font-family: 'Times New Roman', Times, serif;
+  min-width: 200px;
+  padding-top: 2px;
+}
+
+.print-semnatar-rol {
+  font-size: 10pt;
+  font-family: 'Times New Roman', Times, serif;
+  line-height: 1.5;
+}
+
+@media print {
+  body > * { display: none !important; }
+  .print-overlay { 
+    display: block !important;
+    position: static !important;
+    background: none !important;
+    padding: 0 !important;
+  }
+  .print-modal {
+    background: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+    box-shadow: none !important;
+  }
+  .print-actiuni { display: none !important; }
+  .print-document {
+    box-shadow: none !important;
+    padding: 15mm 20mm !important;
+  }
+}
+
