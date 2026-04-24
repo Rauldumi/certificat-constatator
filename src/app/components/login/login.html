@@ -1,0 +1,27 @@
+<div class="login-overlay">
+  <div class="login-card">
+    <div class="login-logo">
+      <h2>Certificat Constatator</h2>
+      <p>Certificat Constatator</p>
+    </div>
+
+    <form [formGroup]="formular" (ngSubmit)="submit()">
+      <div class="camp">
+        <label>Email</label>
+        <input formControlName="email" type="email" placeholder="email@example.com" autocomplete="off">
+      </div>
+      <div class="camp">
+        <label>Parolă</label>
+        <input formControlName="parola" type="password" placeholder="••••••••">
+      </div>
+
+      @if (eroare) {
+        <div class="login-eroare">{{ eroare }}</div>
+      }
+
+      <button type="submit" class="btn-login" [disabled]="!formular.valid">
+        Autentificare
+      </button>
+    </form>
+  </div>
+</div>

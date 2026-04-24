@@ -1,1 +1,18 @@
-<app-certificat-form [caenList]="caenList" [nrCertificat]="nextNumber" [nrSerie]="lastNumber"/>
+@if (!sesiune) {
+  <app-login (loginSuccess)="onLoginSuccess($event)"/>
+} @else {
+     <div class="app-header">
+        <div class="app-header-user">
+        <span class="app-header-nume">{{ sesiune.nume }}</span>
+        <span class="app-header-rol">{{ sesiune.rol === 'admin' ? 'Administrator' : 'Inspector' }}</span>
+        </div>
+        <button class="app-header-logout" (click)="logout()">Deconectare</button>
+    </div>
+  <app-certificat-form 
+    [caenList]="caenList" 
+    [nrCertificat]="nextNumber" 
+    [nrSerie]="lastNumber"
+    [userSesiune]="sesiune"
+    (certificatSalvat)="reincarcaNumere()"
+    />
+}

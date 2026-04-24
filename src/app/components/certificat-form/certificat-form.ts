@@ -1,7 +1,8 @@
-import { Component, input, OnInit, effect, ChangeDetectorRef } from '@angular/core';
+import { Component, input, OnInit, effect, ChangeDetectorRef, output } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CaenItem } from '../../models/caen-item';
 import { UpperCasePipe } from '@angular/common';
+import { UserSession } from '../login/login';
 
 @Component({
   selector: 'app-certificat-form',
@@ -14,7 +15,14 @@ export class CertificatForm implements OnInit{
   nrCertificat = input<number>(0);
   nrSerie = input<number>(0);
   caenList = input<CaenItem[]>([]);
+  userSesiune = input<UserSession | null>(null);  
   window = window;
+  eroareSalvare: string = '';
+  certificatSalvat = output<void>();
+
+  get esteAdmin(): boolean {
+    return this.userSesiune()?.rol === 'admin';
+  }
 
   ngOnInit() {
     this.adaugaActivitate();
@@ -66,8 +74,8 @@ export class CertificatForm implements OnInit{
   constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) {
     this.formular = this.fb.group({
       tipDocument: ['Certificat Constatator', Validators.required],
-      nrSerie: [{value: 0, disabled: true}],
-      nrCertificat: [{value: 0, disabled: true}],
+      nrSerie: [0],
+      nrCertificat: [0],
       data: [this.formateazaData(new Date())],
       textInceput: ['emis în temeiul art. 13 lit. c) din lege și art. 6 alin. (2) lit. B) pct. d din Legea pentru înființarea și organizarea Inspecției Muncii nr. 108/1999, republicată, eliberat în baza declarațiilor pe propria răspundere, înregistrate sub nr.'],
       cif: ['', Validators.required],
@@ -94,6 +102,18 @@ export class CertificatForm implements OnInit{
             this.formular.patchValue({ nrSerie: nr});
           }
         });
+        effect(() => {
+          const admin = this.userSesiune()?.rol === 'admin';
+          if(admin) {
+            this.formular.get('nrSerie')?.enable();
+            this.formular.get('nrCertificat')?.enable();
+            this.formular.get('data')?.enable();
+          }else {
+            this.formular.get('nrSerie')?.disable();
+            this.formular.get('nrCertificat')?.disable();
+            this.formular.get('data')?.disable();
+          }
+        })
   }
 
   newActivitate(): FormGroup {
@@ -129,21 +149,31 @@ export class CertificatForm implements OnInit{
   
   valideaza() {
     if(!this.poateValida) return;
-
     const date = this.formular.getRawValue();
 
     window.electron.invoke('save-certificate', {
       nrCertificat: date.nrCertificat,
       data: date.data,
       cif: date.cif,
-      denumireAngajator: date.denumireAngajator
+      denumireAngajator: date.denumireAngajator,
+      numeInspector: this.userSesiune()?.nume || ''
     }).then(result => {
       if (result.success) {
         this.salvareStatus = 'success';
+        this.eroareSalvare = '';
+        this.formular.get('nrCertificat')?.setValue(result.nrCertificat);
+        this.certificatSalvat.emit();
       } else {
         this.salvareStatus = 'error';
+        this.eroareSalvare = result.error;
       }
       this.cdr.detectChanges();
+
+      setTimeout(() => {
+        this.salvareStatus = 'idle';
+        this.eroareSalvare = '';
+        this.cdr.detectChanges();
+      }, 4000);
     })
   }
 

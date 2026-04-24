@@ -149,6 +149,24 @@ app.whenReady().then(() => {
             }
         });
 
+        ipcMain.handle('login', async (event, {email, parola}) => {
+            try {
+                const usersPath = path.join(__dirname, 'users.json');
+                const users = JSON.parse(fs.readFileSync(usersPath, 'utf-8'));
+                const user = users.find(u =>
+                    u.email.toLowerCase() === email.toLowerCase() &&
+                    u.parola === parola
+                );
+                if(user) {
+                    return {success: true, data: {email: user.email, nume: user.nume, rol: user.rol} };
+                } else {
+                    return { success: false, error: 'Email sau parolă incorectă'};
+                }
+            } catch (error) {
+                return { success: false, error: error.message };
+            }
+        });
+
         ipcMain.handle('save-certificate', async (event, data) => {
             try {
                 const workbook = new ExcelJS.Workbook();
@@ -157,20 +175,28 @@ app.whenReady().then(() => {
 
                 const sheet = workbook.worksheets[0];
 
+                let lastNr = 0;
+                sheet.eachRow((row, rowNumber) => {
+                    if(rowNumber === 1) return;
+                    const valA = row.getCell(1).value;
+                    const valD = row.getCell(4).value;
+                    if(valA && Number(valA) > lastNr) lastNr = Number(valA);
+                    if(valD && Number(valD) > lastNr) lastNr = Number(valD);
+                })
+                const nrCertificat = lastNr + 1;
                 sheet.insertRow(2, [
-                    null,
-                    null,
-                    null,
-                    data.nrCertificat,
+                    null,null,null,
+                    nrCertificat,
                     data.data,
                     data.cif,
                     data.denumireAngajator,
                     'Activ',
                     'Program',
+                    data.numeInspector,
                 ]);
 
                 await workbook.xlsx.writeFile(filePath);
-                return {success: true};
+                return {success: true , nrCertificat};
             } catch (error) {
                 return {success: false, error: error.message}
             }

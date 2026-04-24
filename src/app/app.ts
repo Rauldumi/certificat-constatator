@@ -1,6 +1,8 @@
-import { Component, OnInit, NgZone,  ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, input } from '@angular/core';
 import { CertificatForm } from './components/certificat-form/certificat-form';
 import { CaenItem } from './models/caen-item';
+import { Login } from './components/login/login'
+import { UserSession } from './components/login/login';
 
 declare global {
   interface Window {
@@ -13,17 +15,41 @@ declare global {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CertificatForm],
-  templateUrl: "./app.html"
+  imports: [CertificatForm, Login],
+  templateUrl: "./app.html",
+  styleUrl: './app.css'
 })
+
 export class App implements OnInit {
   pingResult = 'se încarcă...';
   lastNumber = 0;
   nextNumber = 0;
   error = '';
   caenList: CaenItem[] = [];
+  sesiune: UserSession | null = null;
 
   constructor(private cdr: ChangeDetectorRef) {}
+
+  onLoginSuccess(user: UserSession) {
+    this.sesiune = user;
+    this.cdr.detectChanges();
+  }
+
+  logout() {
+    this.sesiune = null;
+    this.cdr.detectChanges();
+  }
+
+  reincarcaNumere() {
+  window.electron.invoke('get-next-cert-number')
+    .then(result => {
+      if (result.success) {
+        this.lastNumber = result.lastNumber;
+        this.nextNumber = result.nextNumber;
+      }
+      this.cdr.detectChanges();
+    });
+}
 
   ngOnInit() {
   if (!window.electron) {

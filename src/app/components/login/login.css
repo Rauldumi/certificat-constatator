@@ -1,0 +1,94 @@
+.login-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background: #f4f6fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.login-card {
+  background: white;
+  border: 1px solid #d1d9e6;
+  border-radius: 8px;
+  padding: 40px 48px;
+  width: 380px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+
+.login-logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.login-logo h2 {
+  font-size: 22px;
+  font-weight: 600;
+  color: #1a3a5c;
+  margin: 0 0 4px;
+}
+
+.login-logo p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+.camp {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 16px;
+}
+
+.camp label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.camp input {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px;
+  border: 1px solid #d1d9e6;
+  border-radius: 6px;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.camp input:focus {
+  border-color: #2563a8;
+  box-shadow: 0 0 0 3px rgba(37, 99, 168, 0.12);
+}
+
+.login-eroare {
+  font-size: 13px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+}
+
+.btn-login {
+  width: 100%;
+  background: #1a3a5c;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 11px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-login:hover:not(:disabled) { background: #2563a8; }
+.btn-login:disabled { opacity: 0.4; cursor: not-allowed; }
