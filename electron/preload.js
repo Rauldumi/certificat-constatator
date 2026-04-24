@@ -12,6 +12,13 @@ contextBridge.exposeInMainWorld('electron', {
       'login',
       'save-certificate',
       'print-content',
+      'db-cauta-cui',
+      'db-cauta-angajator',
+      'db-certificate-active-cif',
+      'db-urmator-nr-certificat',
+      'db-salveaza-certificat',
+      'db-istoric-user',
+      'db-cauta-certificate',
     ];
     if (allowedChannels.includes(channel)) {
       return ipcRenderer.invoke(channel, ...args);

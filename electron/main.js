@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const ExcelJS = require('exceljs');
 const fs = require('fs');
+const db = require('./database');
 
 let mainWindow;
 
@@ -29,38 +30,47 @@ function createWindow() {
   }
 }
 
-app.whenReady().then(() => {
+
+app.whenReady().then(async () => {
+        try{
+            db.initSchema();
+            console.log('[DB] Schema initializata');
+        } catch (err) {
+            console.error('[DB] Eroare schema:', err.message);
+        }
+        createWindow();
+
         ipcMain.handle('ping', async () => {
-    return 'pong din Electron!';
-    });
-
-        ipcMain.handle('get-next-cert-number', async () => {
-    try {
-        const workbook = new ExcelJS.Workbook();
-        const filePath = path.join(__dirname, '../data/Certificate_Autorizatii_Finalizat.xlsx');
-        await workbook.xlsx.readFile(filePath);
-
-        const sheet = workbook.worksheets[0];
-        let lastNr = 0;
-
-        sheet.eachRow((row, rowNumber) => {
-        if (rowNumber === 1) return; 
-
-        const valA = row.getCell(1).value;
-        const valD = row.getCell(4).value;
-
-        if (valA && Number(valA) > lastNr) {
-            lastNr = Number(valA);
-        }
-        if(valD && Number(valD) > lastNr) {
-            lastNr = Number(valD);
-        }
+            return 'pong din Electron!';
         });
 
-        return { success: true, lastNumber: lastNr, nextNumber: lastNr + 1 };
-    } catch (error) {
-        return { success: false, error: error.message };
-    }
+        ipcMain.handle('get-next-cert-number', async () => {
+        try {
+            const workbook = new ExcelJS.Workbook();
+            const filePath = path.join(__dirname, '../data/Certificate_Autorizatii_Finalizat.xlsx');
+            await workbook.xlsx.readFile(filePath);
+
+            const sheet = workbook.worksheets[0];
+            let lastNr = 0;
+
+            sheet.eachRow((row, rowNumber) => {
+            if (rowNumber === 1) return; 
+
+            const valA = row.getCell(1).value;
+            const valD = row.getCell(4).value;
+
+            if (valA && Number(valA) > lastNr) {
+                lastNr = Number(valA);
+            }
+            if(valD && Number(valD) > lastNr) {
+                lastNr = Number(valD);
+            }
+            });
+
+            return { success: true, lastNumber: lastNr, nextNumber: lastNr + 1 };
+        } catch (error) {
+            return { success: false, error: error.message };
+        }
     });
         ipcMain.handle('get-caen-list', async () => {
             try{
@@ -241,7 +251,34 @@ app.whenReady().then(() => {
             await printWindow.loadFile(tempPath);
         });
         });
-    createWindow();
+
+        ipcMain.handle('db-cauta-cui', async(_, cui) => {
+            return db.cautaAngajatorDupaCUI(cui);
+        })
+
+        ipcMain.handle('db-cauta-angajator', async(_, termen) => {
+            return db.cautaAngajatoriDupaNume(termen);
+        })
+
+        ipcMain.handle('db-certificate-active-cif', async(_, cif) => {
+            return db.getCertificateActivePentruCIF(cif);
+        })
+
+        ipcMain.handle('db-urmator-nr-certificat', async() => {
+            return db.getUrmatorulNrCertificat();
+        })
+
+        ipcMain.handle('db-salveaza-certificat', async (_, data) => {
+            return db.salveazaCertificat(data);
+        })
+
+        ipcMain.handle('db-istoric-user', async(_, {username, isAdmin }) => {
+            return db.getIstoricPentruUser(username, isAdmin);
+        })
+
+        ipcMain.handle('db-cauta-certificate', async(_, termen) => {
+            return db.cautaCertificate(termen);
+        })
 });
 
 app.on('window-all-closed', () => {

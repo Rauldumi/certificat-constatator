@@ -1,0 +1,321 @@
+const Database = require('better-sqlite3');
+const path = require('path');
+const fs = require('fs');
+const XLSX = require('exceljs');
+
+const DB_PATH = path.join(__dirname, '..', 'data', 'certificat.db');
+
+let db;
+
+function getDb() {
+  if (!db) {
+    db = new Database(DB_PATH);
+    db.pragma('journal_mode = WAL');
+    db.pragma('foreign_keys = ON');
+  }
+  return db;
+}
+
+
+function initSchema() {
+  const database = getDb();
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS angajatori (
+      id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+      cui                TEXT NOT NULL,
+      angajator          TEXT NOT NULL,
+      localitate         TEXT,
+      judet              TEXT,
+      adresa             TEXT,
+      reprezentant_legal TEXT,
+      cod_caen           TEXT,
+      domeniu_caen       TEXT,
+      forma_juridica     TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_angajatori_cui ON angajatori(cui);
+
+    CREATE TABLE IF NOT EXISTS certificate (
+      id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+      nr_certificat        INTEGER,
+      serie                TEXT,
+      data_eliberare       TEXT,
+      cif                  TEXT NOT NULL,
+      denumire_firma       TEXT,
+      tip_document         TEXT,
+      continut             TEXT,
+      inspector_username   TEXT,
+      inspector_nume       TEXT,
+      status               TEXT DEFAULT 'activ',
+      data_anulare         TEXT,
+      nr_certificat_anulat TEXT,
+      data_preluare        TEXT,
+      sursa                TEXT DEFAULT 'app',
+      created_at           DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_certificate_cif ON certificate(cif);
+    CREATE INDEX IF NOT EXISTS idx_certificate_nr  ON certificate(nr_certificat);
+
+    CREATE TABLE IF NOT EXISTS activitati (
+      id            INTEGER PRIMARY KEY AUTOINCREMENT,
+      certificat_id INTEGER NOT NULL,
+      nr_crt        INTEGER,
+      denumire      TEXT,
+      cod_caen      TEXT,
+      FOREIGN KEY (certificat_id) REFERENCES certificate(id)
+    );
+
+    CREATE TABLE IF NOT EXISTS import_log (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      fisier     TEXT NOT NULL,
+      randuri    INTEGER,
+      importat_la DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+}
+
+
+async function importAngajatori(onProgress) {
+  const database = getDb();
+
+  const existing = database.prepare(
+    `SELECT id FROM import_log WHERE fisier = 'IM_RaportInspectorAngajator(8).xlsx'`
+  ).get();
+  if (existing) return { skipped: true };
+
+  const filePath = path.join(__dirname, '..', 'data', 'IM_RaportInspectorAngajator(8).xlsx');
+  if (!fs.existsSync(filePath)) {
+    throw new Error('Fișierul IM_RaportInspectorAngajator(8).xlsx lipsește din folderul data/');
+  }
+
+  const SheetJS = require('xlsx');
+  const wb = SheetJS.readFile(filePath, { dense: true });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+
+  const insert = database.prepare(`
+    INSERT INTO angajatori (cui, angajator, localitate, judet, adresa, reprezentant_legal, cod_caen, domeniu_caen, forma_juridica)
+    VALUES (@cui, @angajator, @localitate, @judet, @adresa, @reprezentant_legal, @cod_caen, @domeniu_caen, @forma_juridica)
+  `);
+
+  const insertMany = database.transaction((rows) => {
+    for (const row of rows) insert.run(row);
+  });
+
+  const rows = [];
+  let count = 0;
+
+  for (let i = 7; i < ws.length; i++) {
+    const row = ws[i];
+    if (!row) continue;
+
+    const cui     = row[3]?.v;
+    const angajat = row[2]?.v;
+    if (!cui || !angajat) continue;
+
+    const cuiStr = String(Math.round(Number(cui)));
+    if (cuiStr === 'NaN' || cuiStr === '0') continue;
+
+    rows.push({
+      cui:                cuiStr,
+      angajator:          String(angajat).trim(),
+      localitate:         row[6]?.v  ? String(row[6].v).trim()  : null,
+      judet:              row[7]?.v  ? String(row[7].v).trim()  : null,
+      adresa:             row[10]?.v ? String(row[10].v).trim() : null,
+      reprezentant_legal: row[11]?.v ? String(row[11].v).trim() : null,
+      cod_caen:           row[15]?.v ? String(Math.round(Number(row[15].v))) : null,
+      domeniu_caen:       row[16]?.v ? String(row[16].v).trim() : null,
+      forma_juridica:     row[17]?.v ? String(row[17].v).trim() : null,
+    });
+    count++;
+    if (onProgress && count % 5000 === 0) onProgress(count);
+  }
+
+  insertMany(rows);
+  database.prepare(`INSERT INTO import_log (fisier, randuri) VALUES (?, ?)`).run('IM_RaportInspectorAngajator(8).xlsx', count);
+
+  return { imported: count };
+}
+
+async function importCertificateExistente() {
+  const database = getDb();
+
+  const existing = database.prepare(
+    `SELECT id FROM import_log WHERE fisier = 'Certificate_Autorizatii_Finalizat.xlsx'`
+  ).get();
+  if (existing) return { skipped: true };
+
+  const filePath = path.join(__dirname, '..', 'data', 'Certificate_Autorizatii_Finalizat.xlsx');
+  if (!fs.existsSync(filePath)) {
+    throw new Error('Fișierul Certificate_Autorizatii_Finalizat.xlsx lipsește din folderul data/');
+  }
+
+  const workbook = new XLSX.Workbook();
+  await workbook.xlsx.readFile(filePath);
+  const sheet = workbook.worksheets[0];
+
+  const insert = database.prepare(`
+    INSERT INTO certificate (nr_certificat, data_eliberare, cif, denumire_firma, status, inspector_nume, sursa)
+    VALUES (@nr_certificat, @data_eliberare, @cif, @denumire_firma, @status, @inspector_nume, 'import_excel')
+  `);
+
+  const insertMany = database.transaction((rows) => {
+    for (const row of rows) insert.run(row);
+  });
+
+  const rows = [];
+  let count = 0;
+
+  sheet.eachRow((row, rowNumber) => {
+    if (rowNumber === 1) return;
+
+    const nrCert = row.getCell(4).value;
+    const cif = row.getCell(6).value;
+    if (!nrCert || !cif) return;
+
+    const stareRaw = row.getCell(8).value;
+    let status = 'activ';
+    if (stareRaw) {
+      const s = String(stareRaw).toLowerCase().trim();
+      if (s === 'finalizat') status = 'finalizat';
+      else if (s === 'respins') status = 'anulat';
+    }
+
+    const dataCell = row.getCell(5).value;
+    let dataEliberare = null;
+    if (dataCell) {
+      if (dataCell instanceof Date) {
+        dataEliberare = dataCell.toLocaleDateString('ro-RO');
+      } else {
+        dataEliberare = String(dataCell).trim();
+      }
+    }
+
+    rows.push({
+      nr_certificat:  Math.round(Number(nrCert)),
+      data_eliberare: dataEliberare,
+      cif:            String(Math.round(Number(cif))),
+      denumire_firma: row.getCell(7).value ? String(row.getCell(7).value).trim() : null,
+      status,
+      inspector_nume: row.getCell(10).value ? String(row.getCell(10).value).trim() : null,
+    });
+    count++;
+  });
+
+  insertMany(rows);
+  database.prepare(`INSERT INTO import_log (fisier, randuri) VALUES (?, ?)`).run('Certificate_Autorizatii_Finalizat.xlsx', count);
+
+  return { imported: count };
+}
+
+
+function cautaAngajatorDupaCUI(cui) {
+  return getDb().prepare(
+    `SELECT * FROM angajatori WHERE cui = ? LIMIT 1`
+  ).get(String(cui).trim());
+}
+
+function cautaAngajatoriDupaNume(termen) {
+  return getDb().prepare(
+    `SELECT * FROM angajatori WHERE angajator LIKE ? LIMIT 20`
+  ).all(`%${termen}%`);
+}
+
+function getCertificateActivePentruCIF(cif) {
+  return getDb().prepare(
+    `SELECT nr_certificat, data_eliberare, status, inspector_nume
+     FROM certificate
+     WHERE cif = ? AND status = 'activ'
+     ORDER BY nr_certificat DESC`
+  ).all(String(cif).trim());
+}
+
+function getUrmatorulNrCertificat() {
+  const row = getDb().prepare(
+    `SELECT MAX(nr_certificat) as maxNr FROM certificate`
+  ).get();
+  return (row?.maxNr ?? 0) + 1;
+}
+
+function salveazaCertificat(data) {
+  const database = getDb();
+  const nrCertificat = getUrmatorulNrCertificat();
+
+  const insertCert = database.prepare(`
+    INSERT INTO certificate 
+      (nr_certificat, serie, data_eliberare, cif, denumire_firma, tip_document, 
+       continut, inspector_username, inspector_nume, status, sursa)
+    VALUES 
+      (@nr_certificat, @serie, @data_eliberare, @cif, @denumire_firma, @tip_document,
+       @continut, @inspector_username, @inspector_nume, 'activ', 'app')
+  `);
+
+  const insertActivitate = database.prepare(`
+    INSERT INTO activitati (certificat_id, nr_crt, denumire, cod_caen)
+    VALUES (@certificat_id, @nr_crt, @denumire, @cod_caen)
+  `);
+
+  const tranzactie = database.transaction(() => {
+    const result = insertCert.run({ ...data, nr_certificat: nrCertificat });
+    const certId = result.lastInsertRowid;
+
+    if (data.activitati && Array.isArray(data.activitati)) {
+      for (const act of data.activitati) {
+        insertActivitate.run({
+          certificat_id: certId,
+          nr_crt:        act.nrCrt,
+          denumire:      act.denumire,
+          cod_caen:      act.codCaen,
+        });
+      }
+    }
+    return nrCertificat;
+  });
+
+  return tranzactie();
+}
+
+function getIstoricPentruUser(username, isAdmin) {
+  if (isAdmin) {
+    return getDb().prepare(
+      `SELECT c.*, GROUP_CONCAT(a.cod_caen || ' ' || a.denumire, ' | ') as activitati_text
+       FROM certificate c
+       LEFT JOIN activitati a ON a.certificat_id = c.id
+       WHERE c.sursa = 'app'
+       GROUP BY c.id
+       ORDER BY c.created_at DESC
+       LIMIT 500`
+    ).all();
+  }
+  return getDb().prepare(
+    `SELECT c.*, GROUP_CONCAT(a.cod_caen || ' ' || a.denumire, ' | ') as activitati_text
+     FROM certificate c
+     LEFT JOIN activitati a ON a.certificat_id = c.id
+     WHERE c.inspector_username = ? AND c.sursa = 'app'
+     GROUP BY c.id
+     ORDER BY c.created_at DESC
+     LIMIT 200`
+  ).all(username);
+}
+
+function cautaCertificate(termen) {
+  const t = `%${termen}%`;
+  return getDb().prepare(
+    `SELECT nr_certificat, data_eliberare, cif, denumire_firma, status, inspector_nume
+     FROM certificate
+     WHERE denumire_firma LIKE ? OR cif LIKE ? OR CAST(nr_certificat AS TEXT) LIKE ?
+     ORDER BY nr_certificat DESC
+     LIMIT 50`
+  ).all(t, t, t);
+}
+
+module.exports = {
+  initSchema,
+  importAngajatori,
+  importCertificateExistente,
+  cautaAngajatorDupaCUI,
+  cautaAngajatoriDupaNume,
+  getCertificateActivePentruCIF,
+  getUrmatorulNrCertificat,
+  salveazaCertificat,
+  getIstoricPentruUser,
+  cautaCertificate,
+};
