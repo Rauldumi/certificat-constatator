@@ -45,33 +45,13 @@ app.whenReady().then(async () => {
         });
 
         ipcMain.handle('get-next-cert-number', async () => {
-        try {
-            const workbook = new ExcelJS.Workbook();
-            const filePath = path.join(__dirname, '../data/Certificate_Autorizatii_Finalizat.xlsx');
-            await workbook.xlsx.readFile(filePath);
-
-            const sheet = workbook.worksheets[0];
-            let lastNr = 0;
-
-            sheet.eachRow((row, rowNumber) => {
-            if (rowNumber === 1) return; 
-
-            const valA = row.getCell(1).value;
-            const valD = row.getCell(4).value;
-
-            if (valA && Number(valA) > lastNr) {
-                lastNr = Number(valA);
+            try {
+                const nextNumber = db.getUrmatorulNrCertificat();
+                return { success: true, lastNumber: nextNumber - 1, nextNumber };
+            } catch (error) {
+                return { success: false, error: error.message };
             }
-            if(valD && Number(valD) > lastNr) {
-                lastNr = Number(valD);
-            }
-            });
-
-            return { success: true, lastNumber: lastNr, nextNumber: lastNr + 1 };
-        } catch (error) {
-            return { success: false, error: error.message };
-        }
-    });
+        });
         ipcMain.handle('get-caen-list', async () => {
             try{
                 const workbook = new ExcelJS.Workbook();
@@ -101,33 +81,14 @@ app.whenReady().then(async () => {
 
         ipcMain.handle('get-angajator-by-cif', async (event, cif) => {
             try {
-            const workbook = new ExcelJS.Workbook();
-            const filePath = path.join(__dirname, '../data/Certificate_Autorizatii_Finalizat.xlsx');
-            await workbook.xlsx.readFile(filePath);
-
-            const sheet = workbook.worksheets[0];
-            let rezultat = null;
-
-            sheet.eachRow((row, rowNumber) => {
-                if(rowNumber === 1) return;
-                const cifRow = row.getCell(6).value;
-                if(cifRow && cifRow.toString().trim() === cif.toString().trim()) {
-                    rezultat = {
-                        cif: cifRow.toString().trim(),
-                        denumire: row.getCell(7).value?.toString().trim() || '',
-                        stare: row.getCell(8).value?.toString().trim() || 'Necunoscută'
-                    };
+                const angajator = db.cautaAngajatorDupaCUI(cif);
+                if (angajator) {
+                    return { success: true, data: { cif: angajator.cui, denumire: angajator.angajator, stare: '' }};
                 }
-            });
-
-            if(rezultat) {
-                return { success: true, data: rezultat};
-            } else {
-                return {succes: false, error: 'CIF negăsit'};
+                return { success: false, error: 'CIF negăsit' };
+            } catch (error) {
+                return { success: false, error: error.message };
             }
-        } catch (error) {
-            return {success: false, error: error.message};
-        }
         })
 
         ipcMain.handle('get-certificate-by-cif', async (event, cif) => {
@@ -182,21 +143,10 @@ app.whenReady().then(async () => {
                 const workbook = new ExcelJS.Workbook();
                 const filePath = path.join(__dirname, '../data/Certificate_Autorizatii_Finalizat.xlsx');
                 await workbook.xlsx.readFile(filePath);
-
                 const sheet = workbook.worksheets[0];
-
-                let lastNr = 0;
-                sheet.eachRow((row, rowNumber) => {
-                    if(rowNumber === 1) return;
-                    const valA = row.getCell(1).value;
-                    const valD = row.getCell(4).value;
-                    if(valA && Number(valA) > lastNr) lastNr = Number(valA);
-                    if(valD && Number(valD) > lastNr) lastNr = Number(valD);
-                })
-                const nrCertificat = lastNr + 1;
                 sheet.insertRow(2, [
-                    null,null,null,
-                    nrCertificat,
+                    null, null, null,
+                    data.nrCertificat,
                     data.data,
                     data.cif,
                     data.denumireAngajator,
@@ -204,11 +154,10 @@ app.whenReady().then(async () => {
                     'Program',
                     data.numeInspector,
                 ]);
-
                 await workbook.xlsx.writeFile(filePath);
-                return {success: true , nrCertificat};
+                return { success: true, nrCertificat: data.nrCertificat };
             } catch (error) {
-                return {success: false, error: error.message}
+                return { success: false, error: error.message };
             }
         })
 

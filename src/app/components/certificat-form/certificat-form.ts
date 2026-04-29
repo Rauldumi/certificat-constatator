@@ -91,9 +91,8 @@ export class CertificatForm implements OnInit{
 
         effect(() => {
           const nr = this.nrCertificat();
-          if(nr > 0) {
-            this.formular.patchValue({ nrCertificat: nr});
-          }
+          this.formular.patchValue({ nrCertificat: nr });
+          this.cdr.detectChanges();
         });
 
         effect(() => {
@@ -148,7 +147,7 @@ export class CertificatForm implements OnInit{
   }
   
   valideaza() {
-    if(!this.poateValida) return;
+    if (!this.poateValida) return;
     const date = this.formular.getRawValue();
 
     window.electron.invoke('save-certificate', {
@@ -157,24 +156,50 @@ export class CertificatForm implements OnInit{
       cif: date.cif,
       denumireAngajator: date.denumireAngajator,
       numeInspector: this.userSesiune()?.nume || ''
-    }).then(result => {
-      if (result.success) {
-        this.salvareStatus = 'success';
-        this.eroareSalvare = '';
-        this.formular.get('nrCertificat')?.setValue(result.nrCertificat);
-        this.certificatSalvat.emit();
-      } else {
-        this.salvareStatus = 'error';
-        this.eroareSalvare = result.error;
-      }
+    })
+    .then(excelResult => {
+      if (!excelResult.success) throw new Error(excelResult.error || 'Eroare salvare Excel');
+      return window.electron.invoke('db-salveaza-certificat', {
+        serie: (date.nrSerie ?? '').toString(),
+        data_eliberare: date.data,
+        cif: date.cif,
+        denumire_firma: date.denumireAngajator,
+        tip_document: date.tipDocument,
+        continut: date.textInceput,
+        inspector_username: this.userSesiune()?.email || '',
+        inspector_nume: this.userSesiune()?.nume || '',
+        activitati: this.activitati.controls.map((row, i) => ({
+          nrCrt: i + 1,
+          denumire: row.get('denumireActivitate')?.value || '',
+          codCaen: row.get('codCaen')?.value || '',
+        })),
+      });
+    })
+    .then(() => {
+      this.salvareStatus = 'success';
+      this.eroareSalvare = '';
+      this.formular.patchValue({ cif: '', denumireAngajator: '' });
+      this.activitati.clear();
+      this.adaugaActivitate();
+      this.stareCif = '';
+      this.warningCertificate = [];
+      this.certificatSalvat.emit();
       this.cdr.detectChanges();
-
+      setTimeout(() => {
+        this.salvareStatus = 'idle';
+        this.cdr.detectChanges();
+      }, 4000);
+    })
+    .catch(err => {
+      this.salvareStatus = 'error';
+      this.eroareSalvare = err.message || 'Eroare la salvare';
+      this.cdr.detectChanges();
       setTimeout(() => {
         this.salvareStatus = 'idle';
         this.eroareSalvare = '';
         this.cdr.detectChanges();
       }, 4000);
-    })
+    });
   }
 
   filtreazaCaen(cod: string) {

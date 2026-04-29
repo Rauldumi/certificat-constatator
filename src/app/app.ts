@@ -66,8 +66,8 @@ export class App implements OnInit {
       if (result.success) {
         this.lastNumber = result.lastNumber;
         this.nextNumber = result.nextNumber;
+        this.cdr.detectChanges();
       }
-      this.cdr.detectChanges();
     });
   }
 
