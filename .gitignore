@@ -45,3 +45,8 @@ Thumbs.db
 
 #Date locale Excel
 data/*.xlsx
+
+# SQLite
+data/*.db
+data/*.db-shm
+data/*.db-wal
