@@ -264,25 +264,25 @@ export class CertificatForm implements OnInit{
     `).join('');
 
     const semnaturaHtml = exemplar === 1 ? `
-      <div style="margin-top:50px;margin-bottom:40px">
-        <div style="display:flex;gap:80px">
-          <span style="min-width:200px">${date.semnatar}</span>
-          <span>${this.getSemnatarRol()}<br>Inspecția Muncii</span>
+      <div style="margin-top:40px;text-align:center">
+        <div style="margin-bottom:32px">
+          <p style="margin:2px 0">${this.getSemnatarRol()}</p>
+          <p style="margin:2px 0">${date.semnatar}</p>
         </div>
       </div>
     ` : `
-      <div style="margin-top:50px;margin-bottom:40px;display:flex;flex-direction:column;gap:24px">
-        <div style="display:flex;gap:80px">
-          <span style="min-width:200px">Ion Popescu</span>
-          <span>Inspector Șef<br>Inspecția Muncii</span>
+      <div style="margin-top:40px;text-align:center">
+        <div style="margin-bottom:32px">
+          <p style="margin:2px 0">Inspector Șef</p>
+          <p style="margin:2px 0">Ion Popescu</p>
         </div>
-        <div style="display:flex;gap:80px">
-          <span style="min-width:200px">Vasile Ionescu</span>
-          <span>Inspector Șef adjunct<br>Inspecția Muncii</span>
+        <div style="margin-bottom:32px">
+          <p style="margin:2px 0">Inspector Șef Adjunct</p>
+          <p style="margin:2px 0">Vasile Ionescu</p>
         </div>
-        <div style="display:flex;gap:80px">
-          <span style="min-width:200px">${date.inspectorIntocmit}</span>
-          <span>Inspector de muncă<br>Control Securitate și Sănătate în Muncă</span>
+        <div style="margin-bottom:32px">
+          <p style="margin:2px 0">Inspector de Muncă</p>
+          <p style="margin:2px 0">${date.inspectorIntocmit}</p>
         </div>
       </div>
     `;

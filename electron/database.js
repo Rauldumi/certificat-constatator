@@ -274,26 +274,14 @@ function salveazaCertificat(data) {
 }
 
 function getIstoricPentruUser(username, isAdmin) {
-  if (isAdmin) {
-    return getDb().prepare(
-      `SELECT c.*, GROUP_CONCAT(a.cod_caen || ' ' || a.denumire, ' | ') as activitati_text
-       FROM certificate c
-       LEFT JOIN activitati a ON a.certificat_id = c.id
-       WHERE c.sursa = 'app'
-       GROUP BY c.id
-       ORDER BY c.created_at DESC
-       LIMIT 500`
-    ).all();
-  }
   return getDb().prepare(
     `SELECT c.*, GROUP_CONCAT(a.cod_caen || ' ' || a.denumire, ' | ') as activitati_text
      FROM certificate c
      LEFT JOIN activitati a ON a.certificat_id = c.id
-     WHERE c.inspector_username = ? AND c.sursa = 'app'
      GROUP BY c.id
-     ORDER BY c.created_at DESC
-     LIMIT 200`
-  ).all(username);
+     ORDER BY c.nr_certificat DESC
+     LIMIT 500`
+  ).all();
 }
 
 function cautaCertificate(termen) {

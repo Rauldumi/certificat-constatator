@@ -233,38 +233,26 @@
 
           @if (activeExemplar === 1) {
             <div class="print-semnatura-sectiune">
-              <div class="print-semnatar-rand">
+              <div class="print-semnatar-bloc">
+                <span class="print-semnatar-rol">{{ getSemnatarRol() }}</span>
                 <span class="print-semnatar-nume">{{ formular.getRawValue().semnatar }}</span>
-                <span class="print-semnatar-rol">
-                  {{ getSemnatarRol() }}<br>
-                  Inspecția Muncii
-                </span>
               </div>
             </div>
           }
 
           @if (activeExemplar === 2) {
             <div class="print-semnatura-sectiune">
-              <div class="print-semnatar-rand">
+              <div class="print-semnatar-bloc">
+                <span class="print-semnatar-rol">Inspector Șef</span>
                 <span class="print-semnatar-nume">Ion Popescu</span>
-                <span class="print-semnatar-rol">
-                  Inspector Șef<br>
-                  Inspecția Muncii
-                </span>
               </div>
-              <div class="print-semnatar-rand">
+              <div class="print-semnatar-bloc">
+                <span class="print-semnatar-rol">Inspector Șef Adjunct</span>
                 <span class="print-semnatar-nume">Vasile Ionescu</span>
-                <span class="print-semnatar-rol">
-                  Inspector Șef adjunct<br>
-                  Inspecția Muncii
-                </span>
               </div>
-              <div class="print-semnatar-rand">
+              <div class="print-semnatar-bloc">
+                <span class="print-semnatar-rol">Inspector de Muncă</span>
                 <span class="print-semnatar-nume">{{ formular.getRawValue().inspectorIntocmit }}</span>
-                <span class="print-semnatar-rol">
-                  Inspector de muncă<br>
-                  Control Securitate și Sănătate în Muncă
-                </span>
               </div>
             </div>
           }

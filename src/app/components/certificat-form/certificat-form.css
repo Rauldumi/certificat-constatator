@@ -541,30 +541,27 @@
 }
 
 .print-semnatura-sectiune {
-  margin-top: 50px;
+  margin-top: 40px;
   margin-bottom: 40px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  text-align: center;
 }
 
-.print-semnatar-rand {
-  display: flex;
-  align-items: flex-start;
-  gap: 80px;
-}
-
-.print-semnatar-nume {
-  font-size: 10pt;
-  font-family: 'Times New Roman', Times, serif;
-  min-width: 200px;
-  padding-top: 2px;
+.print-semnatar-bloc {
+  margin-bottom: 32px;
 }
 
 .print-semnatar-rol {
+  display: block;
   font-size: 10pt;
   font-family: 'Times New Roman', Times, serif;
-  line-height: 1.5;
+  line-height: 1.6;
+}
+
+.print-semnatar-nume {
+  display: block;
+  font-size: 10pt;
+  font-family: 'Times New Roman', Times, serif;
+  line-height: 1.6;
 }
 
 @media print {

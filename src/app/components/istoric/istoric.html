@@ -1,0 +1,58 @@
+<div class="istoric-wrap">
+
+  <div class="istoric-topbar">
+    <button class="btn-inapoi" (click)="inapoi()">← Înapoi</button>
+    <h1 class="istoric-titlu">Istoric Certificate</h1>
+  </div>
+
+  <div class="cautare-row">
+    <input
+      type="text"
+      class="cautare-input"
+      placeholder="Caută după nr. certificat, CIF sau denumire firmă…"
+      [(ngModel)]="cautareText"
+      (ngModelChange)="onCautare()"
+    />
+  </div>
+
+  @if (incarcare) {
+    <div class="stare-mesaj">Se încarcă datele…</div>
+  } @else if (eroare) {
+    <div class="stare-mesaj eroare">Eroare: {{ eroare }}</div>
+  } @else if (certificate.length === 0) {
+    <div class="stare-mesaj">Nu există certificate înregistrate.</div>
+  } @else {
+    <div class="tabel-scroll">
+      <table class="tabel-istoric">
+        <thead>
+          <tr>
+            <th>Nr. Certificat</th>
+            <th>Data</th>
+            <th>CIF</th>
+            <th>Denumire Firmă</th>
+            <th>Status</th>
+            <th>Inspector</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cert of certificate; track cert.nr_certificat) {
+            <tr>
+              <td class="col-centrat">{{ cert.nr_certificat }}</td>
+              <td class="col-centrat col-data">{{ cert.data_eliberare }}</td>
+              <td class="col-mono">{{ cert.cif }}</td>
+              <td>{{ cert.denumire_firma }}</td>
+              <td class="col-centrat">
+                <span class="badge-status" [ngClass]="clasaStatus(cert.status)">
+                  {{ cert.status }}
+                </span>
+              </td>
+              <td>{{ cert.inspector_nume }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="total-randuri">{{ certificate.length }} înregistrări</div>
+  }
+
+</div>
