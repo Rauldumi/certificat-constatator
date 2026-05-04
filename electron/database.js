@@ -16,6 +16,17 @@ function getDb() {
   return db;
 }
 
+function normalizeazaText(text) {
+  if (!text) return '';
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/Ș/g, 's').replace(/ș/g, 's') // Ș ș
+    .replace(/Ț/g, 't').replace(/ț/g, 't') // Ț ț
+    .replace(/[̀-ͯ]/g, '')                  // restul diacriticelor (ă,â,î)
+    .trim();
+}
+
 
 function initSchema() {
   const database = getDb();
@@ -223,9 +234,20 @@ function cautaAngajatorDupaCUI(cui) {
 }
 
 function cautaAngajatoriDupaNume(termen) {
-  return getDb().prepare(
-    `SELECT * FROM angajatori WHERE angajator LIKE ? LIMIT 20`
-  ).all(`%${termen}%`);
+  const t = normalizeazaText(termen);
+  return getDb().prepare(`
+    SELECT * FROM angajatori
+    WHERE LOWER(
+      REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+      REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+        angajator,
+        'ă','a'),'Ă','a'),'â','a'),'Â','a'),
+        'î','i'),'Î','i'),'ș','s'),'Ș','s'),
+        'ț','t'),'Ț','t'),'ş','s'),'ţ','t')
+    ) LIKE ?
+    OR LOWER(angajator) LIKE ?
+    LIMIT 20
+  `).all(`%${t}%`, `%${termen.toLowerCase()}%`);
 }
 
 function getCertificateActivePentruCIF(cif) {
@@ -379,14 +401,25 @@ function getIstoricPentruUser(username, isAdmin) {
 }
 
 function cautaCertificate(termen) {
-  const t = `%${termen}%`;
-  return getDb().prepare(
-    `SELECT id, nr_certificat, data_eliberare, cif, denumire_firma, status, inspector_nume, editat_de
-     FROM certificate
-     WHERE denumire_firma LIKE ? OR cif LIKE ? OR CAST(nr_certificat AS TEXT) LIKE ?
-     ORDER BY nr_certificat DESC
-     LIMIT 50`
-  ).all(t, t, t);
+  const n = normalizeazaText(termen);
+  return getDb().prepare(`
+    SELECT id, nr_certificat, data_eliberare, cif, denumire_firma,
+           status, inspector_nume, editat_de
+    FROM certificate
+    WHERE LOWER(
+      REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+      REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+        denumire_firma,
+        'ă','a'),'Ă','a'),'â','a'),'Â','a'),
+        'î','i'),'Î','i'),'ș','s'),'Ș','s'),
+        'ț','t'),'Ț','t'),'ş','s'),'ţ','t')
+    ) LIKE ?
+    OR LOWER(denumire_firma) LIKE ?
+    OR cif LIKE ?
+    OR CAST(nr_certificat AS TEXT) LIKE ?
+    ORDER BY nr_certificat DESC
+    LIMIT 50
+  `).all(`%${n}%`, `%${termen.toLowerCase()}%`, `%${termen}%`, `%${termen}%`);
 }
 
 module.exports = {
