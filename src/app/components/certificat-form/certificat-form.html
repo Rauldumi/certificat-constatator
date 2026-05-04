@@ -27,7 +27,7 @@
     <div class="row row-1">
       <div class="camp">
         <label>Text început document</label>
-        <textarea formControlName="textInceput" rows="3"></textarea>
+        <textarea formControlName="textInceput" rows="3" placeholder="Emis în temeiul art. 13 lit. c) din lege și art. 6 alin. (2) lit. B) pct. d din Legea pentru înființarea și organizarea Inspecției Muncii nr. 108/1999, republicată, eliberat în baza declarațiilor pe propria răspundere, înregistrate sub nr."></textarea>
       </div>
     </div>
   </div>
@@ -37,11 +37,11 @@
     <div class="row row-2">
       <div class="camp">
         <label>CIF</label>
-        <input formControlName="cif" (blur)="cautaAngajator()">
+        <input formControlName="cif" placeholder="ex: 12345678" (blur)="cautaAngajator()">
       </div>
       <div class="camp">
         <label>Denumire Angajator</label>
-        <input formControlName="denumireAngajator">
+        <input formControlName="denumireAngajator" placeholder="ex: SC Exemplu SRL">
       </div>
     </div>
 
@@ -83,6 +83,7 @@
             <td class="td-relativ">
               <input
                 formControlName="denumireActivitate"
+                placeholder="ex: Comerț cu amănuntul al ziarelor și articolelor de papetărie"
                 (input)="filtreazaDenumire($any($event.target).value)"
                 autocomplete="off">
               @if (caenFiltratDenumire.length > 0) {
@@ -98,6 +99,7 @@
             <td class="td-relativ">
               <input
                 formControlName="codCaen"
+                placeholder="ex: 4762"
                 (input)="filtreazaCaen($any($event.target).value)"
                 autocomplete="off">
               @if (caenFiltratcod.length > 0) {
@@ -110,7 +112,7 @@
                 </div>
               }
             </td>
-            <td><input formControlName="adresa"></td>
+            <td><input formControlName="adresa" placeholder="Localitate / Sat / Comună, Strada ..., Nr. ..., jud. ..."></td>
             <td><button class="btn-sterge" type="button" (click)="stergeActivitate(i)">✕</button></td>
           </tr>
         }
@@ -133,6 +135,7 @@
       <div class="camp">
         <label>Inspector SSM care întocmește</label>
         <select formControlName="inspectorIntocmit">
+          <option value="" disabled>Alege opțiunea...</option>
           @for (inspector of inspectoriSSM; track $index) {
             <option [value]="inspector">{{ inspector }}</option>
           }
