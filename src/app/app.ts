@@ -6,11 +6,12 @@ import { Login } from './components/login/login';
 import { UserSession } from './components/login/login';
 import { Istoric } from './components/istoric/istoric';
 import { ApiService } from './services/api.service';
+import { SesiuneOcupata } from './components/sesiune-ocupata/sesiune-ocupata';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CertificatForm, Login, Istoric],
+  imports: [CertificatForm, Login, Istoric, SesiuneOcupata],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -21,7 +22,9 @@ export class App implements OnInit {
   error = '';
   caenList: CaenItem[] = [];
   sesiune: UserSession | null = null;
+  sesiuneOcupataDE: string | null = null;
   vistaActuala: 'form' | 'istoric' = 'form';
+  private heartbeatInterval: ReturnType<typeof setInterval> | null = null;
 
   constructor(
     private cdr: ChangeDetectorRef,
@@ -39,11 +42,35 @@ export class App implements OnInit {
 
   onLoginSuccess(user: UserSession) {
     this.sesiune = user;
-    this.router.navigate(['/']);
+    this.api.acquireSession(user.email, user.nume).then(result => {
+      if (!result.success) {
+        this.sesiune = null;
+        this.sesiuneOcupataDE = result.ocupatDe ?? null;
+        this.cdr.detectChanges();
+        return;
+      }
+      this.startHeartbeat();
+      this.router.navigate(['/']);
+      this.cdr.detectChanges();
+    });
+  }
+
+  inchideModalSesiune() {
+    this.sesiuneOcupataDE = null;
     this.cdr.detectChanges();
   }
 
+  startHeartbeat() {
+    this.heartbeatInterval = setInterval(() => {
+      if (this.sesiune) {
+        this.api.pingSession(this.sesiune.email);
+      }
+    }, 30000);
+  }
+
   logout() {
+    if (this.sesiune) { this.api.releaseSession(this.sesiune.email); }
+    if (this.heartbeatInterval) { clearInterval(this.heartbeatInterval); this.heartbeatInterval = null; }
     this.sesiune = null;
     this.vistaActuala = 'form';
     this.router.navigate(['/']);

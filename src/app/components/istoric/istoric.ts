@@ -15,6 +15,7 @@ interface CertificatIstoric {
   status: string;
   inspector_nume: string;
   editat_de: string | null;
+  data_anulare: string | null;
 }
 
 @Component({
@@ -32,6 +33,7 @@ export class Istoric implements OnInit {
   incarcare = true;
   eroare = '';
   incarcareEditId: number | null = null;
+  confirmareAnulareId: number | null = null;
 
   private cautareTimeout: ReturnType<typeof setTimeout> | null = null;
 
@@ -50,7 +52,7 @@ export class Istoric implements OnInit {
     return this.certificate.some((c) => c.editat_de);
   }
 
-  private incarcaIstoric() {
+  incarcaIstoric() {
     const user = this.userSesiune();
     if (!user) return;
 
@@ -112,6 +114,29 @@ export class Istoric implements OnInit {
         this.incarcareEditId = null;
         this.cdr.detectChanges();
       });
+  }
+
+  initiazaAnulare(cert: CertificatIstoric) {
+    if (this.userSesiune()?.rol !== 'admin') return;
+    this.confirmareAnulareId = cert.id;
+    this.cdr.detectChanges();
+  }
+
+  confirmaAnulare(cert: CertificatIstoric) {
+    const user = this.userSesiune();
+    if (!user) return;
+    this.api.anuleazaCertificat(cert.id, user.email).then(result => {
+      if (result.success) {
+        this.confirmareAnulareId = null;
+        this.incarcaIstoric();
+      }
+      this.cdr.detectChanges();
+    });
+  }
+
+  anuleazaConfirmare() {
+    this.confirmareAnulareId = null;
+    this.cdr.detectChanges();
   }
 
   inapoi() {

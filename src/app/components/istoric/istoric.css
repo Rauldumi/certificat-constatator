@@ -183,7 +183,7 @@
 }
 
 .col-actiuni {
-  width: 44px;
+  width: 80px;
   text-align: center;
   padding: 4px 8px;
 }
@@ -224,6 +224,70 @@
 
 .spinner {
   animation: spin 1s linear infinite;
+}
+
+.btn-anuleaza {
+  background: none;
+  border: none;
+  color: #b91c1c;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  line-height: 1;
+}
+
+.btn-anuleaza:hover:not(:disabled) {
+  background: rgba(185, 28, 28, 0.1);
+}
+
+.btn-anuleaza:disabled {
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.confirmare-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.btn-confirma-da {
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+  background: none;
+  border-radius: 4px;
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: 'IBM Plex Sans', sans-serif;
+  transition: background 0.15s;
+}
+
+.btn-confirma-da:hover {
+  background: #fee2e2;
+}
+
+.btn-confirma-nu {
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  background: none;
+  border-radius: 4px;
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: 'IBM Plex Sans', sans-serif;
+  transition: background 0.15s;
+}
+
+.btn-confirma-nu:hover {
+  background: #f1f5f9;
 }
 
 .total-randuri {

@@ -1,0 +1,68 @@
+.sesiune-overlay {
+  position: fixed;
+  inset: 0;
+  backdrop-filter: blur(6px);
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sesiune-modal {
+  background: white;
+  border-radius: 12px;
+  padding: 40px 48px;
+  text-align: center;
+  max-width: 380px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25), 0 4px 16px rgba(0, 0, 0, 0.12);
+  animation: sesiune-apareIn 0.2s ease-out;
+}
+
+.sesiune-icon {
+  font-size: 40px;
+  margin-bottom: 16px;
+}
+
+.sesiune-titlu {
+  font-family: 'IBM Plex Sans', sans-serif;
+  color: #1a3a5c;
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.sesiune-mesaj {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+
+.sesiune-btn {
+  background: #1a3a5c;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 32px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.sesiune-btn:hover {
+  background: #2563a8;
+}
+
+@keyframes sesiune-apareIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

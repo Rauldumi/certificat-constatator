@@ -7,6 +7,9 @@ const ExcelJS = require('exceljs');
 const db = require('./electron/database');
 
 const app = express();
+
+let sesiuneActiva = null;
+// { username, nume, loginAt, lastPing }
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
@@ -241,6 +244,76 @@ app.put('/api/certificate/:id', (req, res) => {
   } catch (error) {
     res.json({ success: false, error: error.message });
   }
+});
+
+app.patch('/api/certificate/:id/anuleaza', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) return res.status(400).json({ error: 'ID invalid' });
+
+    const { username, nrCertificatAnulat } = req.body;
+    const usersPath = path.join(__dirname, 'electron', 'users.json');
+    const users = JSON.parse(fs.readFileSync(usersPath, 'utf-8'));
+    const user = users.find(u => u.email.toLowerCase() === (username || '').toLowerCase());
+    if (!user || user.rol !== 'admin') {
+      return res.status(403).json({ success: false, error: 'Acces interzis' });
+    }
+
+    db.anuleazaCertificat(id, nrCertificatAnulat);
+
+    const cert = db.getCertificatComplet(id);
+    if (cert && cert.nr_certificat) {
+      try {
+        const workbook = new ExcelJS.Workbook();
+        const filePath = path.join(__dirname, 'data', 'Certificate_Autorizatii_Finalizat.xlsx');
+        await workbook.xlsx.readFile(filePath);
+        const sheet = workbook.worksheets[0];
+        sheet.eachRow((row) => {
+          const val = row.getCell(4).value;
+          if (val !== null && val !== undefined && Number(val) === cert.nr_certificat) {
+            row.getCell(8).value = 'Anulat';
+          }
+        });
+        await workbook.xlsx.writeFile(filePath);
+      } catch (excelErr) {
+        console.error('[Excel] Eroare la anulare Excel:', excelErr.message);
+      }
+    }
+
+    res.json({ success: true });
+  } catch (error) {
+    res.json({ success: false, error: error.message });
+  }
+});
+
+// ─── Sesiune globală exclusivă ────────────────────────────────────────────────
+
+app.post('/api/session/acquire', (req, res) => {
+  const { username, nume } = req.body;
+  const acum = Date.now();
+  if (sesiuneActiva === null || (acum - sesiuneActiva.lastPing) > 60000) {
+    sesiuneActiva = { username, nume, loginAt: acum, lastPing: acum };
+    return res.json({ success: true });
+  }
+  res.json({ success: false, ocupatDe: sesiuneActiva.nume });
+});
+
+app.post('/api/session/ping', (req, res) => {
+  const { username } = req.body;
+  if (sesiuneActiva && sesiuneActiva.username === username) {
+    sesiuneActiva.lastPing = Date.now();
+    return res.json({ success: true });
+  }
+  res.json({ success: false });
+});
+
+app.post('/api/session/release', (req, res) => {
+  const { username } = req.body;
+  if (sesiuneActiva && sesiuneActiva.username === username) {
+    sesiuneActiva = null;
+    return res.json({ success: true });
+  }
+  res.json({ success: false });
 });
 
 // ─── Angular SPA fallback ─────────────────────────────────────────────────────

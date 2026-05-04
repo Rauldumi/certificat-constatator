@@ -1,0 +1,11 @@
+<div class="sesiune-overlay" (click)="onInchide()">
+  <div class="sesiune-modal" (click)="$event.stopPropagation()">
+    <div class="sesiune-icon">🔒</div>
+    <h2 class="sesiune-titlu">Aplicație ocupată</h2>
+    <p class="sesiune-mesaj">
+      Aplicația este folosită momentan de:<br />
+      <strong>{{ ocupatDe() }}</strong>
+    </p>
+    <button class="sesiune-btn" (click)="onInchide()">Înțeles</button>
+  </div>
+</div>

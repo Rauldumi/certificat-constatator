@@ -74,6 +74,28 @@
                     </svg>
                   }
                 </button>
+                @if (userSesiune()?.rol === 'admin' && cert.status === 'activ') {
+                  @if (confirmareAnulareId === cert.id) {
+                    <span class="confirmare-inline">
+                      Sigur?
+                      <button class="btn-confirma-da" (click)="confirmaAnulare(cert)">Da</button>
+                      <button class="btn-confirma-nu" (click)="anuleazaConfirmare()">Nu</button>
+                    </span>
+                  } @else {
+                    <button
+                      class="btn-anuleaza"
+                      title="Anulează certificatul"
+                      [disabled]="incarcareEditId !== null"
+                      (click)="initiazaAnulare(cert)"
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M15 9l-6 6M9 9l6 6"/>
+                      </svg>
+                    </button>
+                  }
+                }
               </td>
             </tr>
           }

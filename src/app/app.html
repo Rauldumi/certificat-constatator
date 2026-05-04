@@ -1,3 +1,10 @@
+@if (sesiuneOcupataDE) {
+  <app-sesiune-ocupata
+    [ocupatDe]="sesiuneOcupataDE"
+    (inchide)="inchideModalSesiune()"
+  />
+}
+
 @if (!sesiune) {
   <app-login (loginSuccess)="onLoginSuccess($event)" />
 } @else {

@@ -16,6 +16,15 @@ export class ApiService {
     return res.json();
   }
 
+  private async patch<T>(path: string, body: unknown): Promise<T> {
+    const res = await fetch(`/api${path}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return res.json();
+  }
+
   private async put<T>(path: string, body: unknown): Promise<T> {
     const res = await fetch(`/api${path}`, {
       method: 'PUT',
@@ -75,5 +84,24 @@ export class ApiService {
 
   actualizeazaCertificat(id: number, data: any) {
     return this.put<{ success: boolean; error?: string }>(`/certificate/${id}`, data);
+  }
+
+  anuleazaCertificat(id: number, username: string, nrCertificatAnulat?: string) {
+    return this.patch<{ success: boolean; error?: string }>(
+      `/certificate/${id}/anuleaza`,
+      { username, nrCertificatAnulat }
+    );
+  }
+
+  acquireSession(username: string, nume: string) {
+    return this.post<{ success: boolean; ocupatDe?: string }>('/session/acquire', { username, nume });
+  }
+
+  pingSession(username: string) {
+    return this.post<{ success: boolean }>('/session/ping', { username });
+  }
+
+  releaseSession(username: string) {
+    return this.post<{ success: boolean }>('/session/release', { username });
   }
 }
