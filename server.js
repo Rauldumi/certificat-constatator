@@ -286,6 +286,39 @@ app.patch('/api/certificate/:id/anuleaza', async (req, res) => {
   }
 });
 
+app.patch('/api/certificate/:id/preluat', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) return res.status(400).json({ error: 'ID invalid' });
+
+    db.marcheazaPreluat(id);
+
+    const cert = db.getCertificatComplet(id);
+    if (cert && cert.nr_certificat) {
+      try {
+        const workbook = new ExcelJS.Workbook();
+        const filePath = path.join(__dirname, 'data', 'Certificate_Autorizatii_Finalizat.xlsx');
+        await workbook.xlsx.readFile(filePath);
+        const sheet = workbook.worksheets[0];
+        sheet.eachRow((row) => {
+          const val = row.getCell(4).value;
+          if (val !== null && val !== undefined && Number(val) === cert.nr_certificat) {
+            row.getCell(8).value = 'Finalizat';
+          }
+        });
+        await workbook.xlsx.writeFile(filePath);
+      } catch (excelErr) {
+        console.error('[Excel] Eroare la marcare preluat Excel:', excelErr.message);
+      }
+    }
+
+    const data_preluare = new Date().toLocaleDateString('ro-RO');
+    res.json({ success: true, data_preluare });
+  } catch (error) {
+    res.json({ success: false, error: error.message });
+  }
+});
+
 // ─── Sesiune globală exclusivă ────────────────────────────────────────────────
 
 app.post('/api/session/acquire', (req, res) => {

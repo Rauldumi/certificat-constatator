@@ -16,6 +16,7 @@ interface CertificatIstoric {
   inspector_nume: string;
   editat_de: string | null;
   data_anulare: string | null;
+  data_preluare: string | null;
 }
 
 @Component({
@@ -114,6 +115,15 @@ export class Istoric implements OnInit {
         this.incarcareEditId = null;
         this.cdr.detectChanges();
       });
+  }
+
+  marcheazaPreluat(cert: CertificatIstoric) {
+    this.api.marcheazaPreluat(cert.id).then(result => {
+      if (result.success) {
+        cert.data_preluare = result.data_preluare ?? null;
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   initiazaAnulare(cert: CertificatIstoric) {

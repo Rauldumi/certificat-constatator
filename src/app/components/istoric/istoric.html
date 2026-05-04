@@ -32,6 +32,7 @@
             <th>Denumire Firmă</th>
             <th>Status</th>
             <th>Inspector</th>
+            <th>Preluat</th>
             @if (areCertificateEditate) {
               <th>Editat de</th>
             }
@@ -51,6 +52,19 @@
                 </span>
               </td>
               <td>{{ cert.inspector_nume }}</td>
+              <td class="col-preluat">
+                @if (cert.data_preluare) {
+                  <span class="preluat-data">✓ {{ cert.data_preluare }}</span>
+                } @else if (cert.status === 'activ') {
+                  <button class="btn-preluat" title="Marchează ca preluat"
+                          (click)="marcheazaPreluat(cert)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  </button>
+                }
+              </td>
               @if (areCertificateEditate) {
                 <td class="col-editat">{{ cert.editat_de || '' }}</td>
               }

@@ -359,6 +359,14 @@ function anuleazaCertificat(id, nrCertificatAnulat) {
   `).run(nrCertificatAnulat || null, id);
 }
 
+function marcheazaPreluat(id) {
+  return getDb().prepare(`
+    UPDATE certificate
+    SET data_preluare = date('now')
+    WHERE id = ? AND data_preluare IS NULL
+  `).run(id);
+}
+
 function getIstoricPentruUser(username, isAdmin) {
   return getDb().prepare(
     `SELECT c.*, GROUP_CONCAT(a.cod_caen || ' ' || a.denumire, ' | ') as activitati_text
@@ -393,6 +401,7 @@ module.exports = {
   getCertificatComplet,
   actualizeazaCertificat,
   anuleazaCertificat,
+  marcheazaPreluat,
   getIstoricPentruUser,
   cautaCertificate,
 };

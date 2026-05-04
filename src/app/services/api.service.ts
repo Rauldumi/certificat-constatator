@@ -93,6 +93,13 @@ export class ApiService {
     );
   }
 
+  marcheazaPreluat(id: number) {
+    return this.patch<{ success: boolean; data_preluare?: string; error?: string }>(
+      `/certificate/${id}/preluat`,
+      {}
+    );
+  }
+
   acquireSession(username: string, nume: string) {
     return this.post<{ success: boolean; ocupatDe?: string }>('/session/acquire', { username, nume });
   }
