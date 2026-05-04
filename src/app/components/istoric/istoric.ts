@@ -3,6 +3,7 @@ import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { UserSession } from '../login/login';
+import { ApiService } from '../../services/api.service';
 
 interface CertificatIstoric {
   nr_certificat: number;
@@ -30,7 +31,11 @@ export class Istoric implements OnInit {
 
   private cautareTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(private cdr: ChangeDetectorRef, private router: Router) {}
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+    private api: ApiService,
+  ) {}
 
   ngOnInit() {
     this.incarcaIstoric();
@@ -43,11 +48,8 @@ export class Istoric implements OnInit {
     this.incarcare = true;
     this.eroare = '';
 
-    window.electron
-      .invoke('db-istoric-user', {
-        username: user.email,
-        isAdmin: user.rol === 'admin',
-      })
+    this.api
+      .getIstoric(user.email, user.rol === 'admin')
       .then((rezultat: CertificatIstoric[]) => {
         this.certificate = Array.isArray(rezultat) ? rezultat : [];
         this.incarcare = false;
@@ -71,8 +73,8 @@ export class Istoric implements OnInit {
 
     this.cautareTimeout = setTimeout(() => {
       this.incarcare = true;
-      window.electron
-        .invoke('db-cauta-certificate', termen)
+      this.api
+        .cautaCertificate(termen)
         .then((rezultat: CertificatIstoric[]) => {
           this.certificate = Array.isArray(rezultat) ? rezultat : [];
           this.incarcare = false;

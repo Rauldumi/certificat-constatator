@@ -5,14 +5,7 @@ import { CaenItem } from './models/caen-item';
 import { Login } from './components/login/login';
 import { UserSession } from './components/login/login';
 import { Istoric } from './components/istoric/istoric';
-
-declare global {
-  interface Window {
-    electron: {
-      invoke: (channel: string, ...args: any[]) => Promise<any>;
-    };
-  }
-}
+import { ApiService } from './services/api.service';
 
 @Component({
   selector: 'app-root',
@@ -30,7 +23,11 @@ export class App implements OnInit {
   sesiune: UserSession | null = null;
   vistaActuala: 'form' | 'istoric' = 'form';
 
-  constructor(private cdr: ChangeDetectorRef, private router: Router) {
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+    private api: ApiService,
+  ) {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.vistaActuala =
@@ -62,7 +59,7 @@ export class App implements OnInit {
   }
 
   reincarcaNumere() {
-    window.electron.invoke('get-next-cert-number').then((result) => {
+    this.api.getNextCertNumber().then((result) => {
       if (result.success) {
         this.lastNumber = result.lastNumber;
         this.nextNumber = result.nextNumber;
@@ -72,16 +69,10 @@ export class App implements OnInit {
   }
 
   ngOnInit() {
-    if (!window.electron) {
-      this.error = 'window.electron nu există — preload.js nu s-a încărcat';
-      this.pingResult = 'EROARE';
-      return;
-    }
-
-    window.electron
-      .invoke('ping')
+    this.api
+      .ping()
       .then((result) => {
-        this.pingResult = result;
+        this.pingResult = result.message;
         this.cdr.detectChanges();
       })
       .catch((err: Error) => {
@@ -89,14 +80,14 @@ export class App implements OnInit {
         this.cdr.detectChanges();
       });
 
-    window.electron
-      .invoke('get-next-cert-number')
+    this.api
+      .getNextCertNumber()
       .then((result) => {
         if (result.success) {
           this.lastNumber = result.lastNumber;
           this.nextNumber = result.nextNumber;
         } else {
-          this.error = result.error;
+          this.error = result.error ?? 'Eroare necunoscută';
         }
         this.cdr.detectChanges();
       })
@@ -105,7 +96,7 @@ export class App implements OnInit {
         this.cdr.detectChanges();
       });
 
-    window.electron.invoke('get-caen-list').then((result) => {
+    this.api.getCaenList().then((result) => {
       if (result.success) {
         this.caenList = result.data;
       }

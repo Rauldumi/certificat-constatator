@@ -1,5 +1,6 @@
 import { Component, output, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ApiService } from '../../services/api.service';
 
 export interface UserSession {
   email: string;
@@ -11,7 +12,7 @@ export interface UserSession {
   selector: 'app-login',
   imports: [ReactiveFormsModule],
   templateUrl: './login.html',
-  styleUrl: './login.css'
+  styleUrl: './login.css',
 })
 export class Login {
   loginSuccess = output<UserSession>();
@@ -19,10 +20,14 @@ export class Login {
 
   formular: FormGroup;
 
-  constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) {
+  constructor(
+    private fb: FormBuilder,
+    private cdr: ChangeDetectorRef,
+    private api: ApiService,
+  ) {
     this.formular = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      parola: ['', Validators.required]
+      parola: ['', Validators.required],
     });
   }
 
@@ -30,14 +35,13 @@ export class Login {
     if (!this.formular.valid) return;
     const { email, parola } = this.formular.value;
 
-    window.electron.invoke('login', { email, parola })
-      .then(result => {
-        if (result.success) {
-          this.loginSuccess.emit(result.data);
-        } else {
-          this.eroare = result.error;
-        }
-        this.cdr.detectChanges();
-      });
+    this.api.login(email, parola).then((result) => {
+      if (result.success) {
+        this.loginSuccess.emit(result.data);
+      } else {
+        this.eroare = result.error ?? 'Eroare la autentificare';
+      }
+      this.cdr.detectChanges();
+    });
   }
 }

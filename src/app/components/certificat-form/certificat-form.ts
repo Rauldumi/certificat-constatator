@@ -3,6 +3,7 @@ import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } fr
 import { CaenItem } from '../../models/caen-item';
 import { UpperCasePipe } from '@angular/common';
 import { UserSession } from '../login/login';
+import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-certificat-form',
@@ -10,13 +11,11 @@ import { UserSession } from '../login/login';
   templateUrl: './certificat-form.html',
   styleUrl: './certificat-form.css',
 })
-export class CertificatForm implements OnInit{
-
+export class CertificatForm implements OnInit {
   nrCertificat = input<number>(0);
   nrSerie = input<number>(0);
   caenList = input<CaenItem[]>([]);
-  userSesiune = input<UserSession | null>(null);  
-  window = window;
+  userSesiune = input<UserSession | null>(null);
   eroareSalvare: string = '';
   certificatSalvat = output<void>();
 
@@ -27,26 +26,21 @@ export class CertificatForm implements OnInit{
   ngOnInit() {
     this.adaugaActivitate();
     this.formular.patchValue({
-      nrCertificat: this.nrCertificat()
+      nrCertificat: this.nrCertificat(),
     });
   }
 
-  caenFiltratcod: CaenItem[] =[];
-  caenFiltratDenumire: CaenItem[] =[];
-  warningCertificate: {
-    nrInregistrare: any, 
-    denumire: string, 
-    stare: string}[] = [];
+  caenFiltratcod: CaenItem[] = [];
+  caenFiltratDenumire: CaenItem[] = [];
+  warningCertificate: { nrInregistrare: any; denumire: string; stare: string }[] = [];
 
-  tipuriDocumente = [
-    'Certificat Constatator',
-    'Autorizație de Funcționare',
-  ]
+  tipuriDocumente = ['Certificat Constatator', 'Autorizație de Funcționare'];
 
   semnatari = [
-    {rol: 'Inspector Șef', nume: 'Popescu Ion'},
-    {rol: 'Inspector Adjunct Șef' , nume: 'Ionescu Vasile'}
-  ]
+    { rol: 'Inspector Șef', nume: 'Popescu Ion' },
+    { rol: 'Inspector Adjunct Șef', nume: 'Ionescu Vasile' },
+    { rol: 'Inspector Adjunct Șef', nume: 'Cirmaciu Eugen' }
+  ];
 
   inspectoriSSM = [
     'Marin Cristian',
@@ -61,7 +55,7 @@ export class CertificatForm implements OnInit{
     'Voicu Bogdan',
     'Sava Mihai',
     'Barbu Cosmin',
-  ]
+  ];
 
   salvareStatus: 'idle' | 'success' | 'error' = 'idle';
 
@@ -71,55 +65,63 @@ export class CertificatForm implements OnInit{
 
   formular: FormGroup;
 
-  constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) {
+  constructor(
+    private fb: FormBuilder,
+    private cdr: ChangeDetectorRef,
+    private api: ApiService,
+  ) {
     this.formular = this.fb.group({
       tipDocument: ['Certificat Constatator', Validators.required],
       nrSerie: [0],
       nrCertificat: [0],
       data: [this.formateazaData(new Date())],
-      textInceput: ['emis în temeiul art. 13 lit. c) din lege și art. 6 alin. (2) lit. B) pct. d din Legea pentru înființarea și organizarea Inspecției Muncii nr. 108/1999, republicată, eliberat în baza declarațiilor pe propria răspundere, înregistrate sub nr.'],
+      textInceput: [
+        'emis în temeiul art. 13 lit. c) din lege și art. 6 alin. (2) lit. B) pct. d din Legea pentru înființarea și organizarea Inspecției Muncii nr. 108/1999, republicată, eliberat în baza declarațiilor pe propria răspundere, înregistrate sub nr.',
+      ],
       cif: ['', Validators.required],
       denumireAngajator: ['', Validators.required],
-      semnatar:['Popescu Ion', Validators.required],
+      semnatar: ['Popescu Ion', Validators.required],
       inspectorIntocmit: ['', Validators.required],
       activitati: this.fb.array([]),
     });
-        effect(() => {
-          this.caenList();
-          this.caenFiltratcod = [];
+
+    effect(() => {
+      this.caenList();
+      this.caenFiltratcod = [];
     });
 
-        effect(() => {
-          const nr = this.nrCertificat();
-          this.formular.patchValue({ nrCertificat: nr });
-          this.cdr.detectChanges();
-        });
+    effect(() => {
+      const nr = this.nrCertificat();
+      this.formular.patchValue({ nrCertificat: nr });
+      this.cdr.detectChanges();
+    });
 
-        effect(() => {
-          const nr = this.nrSerie();
-          if(nr > 0) {
-            this.formular.patchValue({ nrSerie: nr});
-          }
-        });
-        effect(() => {
-          const admin = this.userSesiune()?.rol === 'admin';
-          if(admin) {
-            this.formular.get('nrSerie')?.enable();
-            this.formular.get('nrCertificat')?.enable();
-            this.formular.get('data')?.enable();
-          }else {
-            this.formular.get('nrSerie')?.disable();
-            this.formular.get('nrCertificat')?.disable();
-            this.formular.get('data')?.disable();
-          }
-        })
+    effect(() => {
+      const nr = this.nrSerie();
+      if (nr > 0) {
+        this.formular.patchValue({ nrSerie: nr });
+      }
+    });
+
+    effect(() => {
+      const admin = this.userSesiune()?.rol === 'admin';
+      if (admin) {
+        this.formular.get('nrSerie')?.enable();
+        this.formular.get('nrCertificat')?.enable();
+        this.formular.get('data')?.enable();
+      } else {
+        this.formular.get('nrSerie')?.disable();
+        this.formular.get('nrCertificat')?.disable();
+        this.formular.get('data')?.disable();
+      }
+    });
   }
 
   newActivitate(): FormGroup {
     return this.fb.group({
       denumireActivitate: ['', Validators.required],
       codCaen: ['', Validators.required],
-      adresa: ['']
+      adresa: [''],
     });
   }
 
@@ -141,78 +143,83 @@ export class CertificatForm implements OnInit{
   stergeActivitate(index: number) {
     this.activitati.removeAt(index);
   }
-  
+
   get poateValida(): boolean {
     return this.formular.valid && this.warningCertificate.length === 0;
   }
-  
+
   valideaza() {
     if (!this.poateValida) return;
     const date = this.formular.getRawValue();
 
-    window.electron.invoke('save-certificate', {
-      nrCertificat: date.nrCertificat,
-      data: date.data,
-      cif: date.cif,
-      denumireAngajator: date.denumireAngajator,
-      numeInspector: this.userSesiune()?.nume || ''
-    })
-    .then(excelResult => {
-      if (!excelResult.success) throw new Error(excelResult.error || 'Eroare salvare Excel');
-      return window.electron.invoke('db-salveaza-certificat', {
-        serie: (date.nrSerie ?? '').toString(),
-        data_eliberare: date.data,
+    this.api
+      .saveCertificateExcel({
+        nrCertificat: date.nrCertificat,
+        data: date.data,
         cif: date.cif,
-        denumire_firma: date.denumireAngajator,
-        tip_document: date.tipDocument,
-        continut: date.textInceput,
-        inspector_username: this.userSesiune()?.email || '',
-        inspector_nume: this.userSesiune()?.nume || '',
-        activitati: this.activitati.controls.map((row, i) => ({
-          nrCrt: i + 1,
-          denumire: row.get('denumireActivitate')?.value || '',
-          codCaen: row.get('codCaen')?.value || '',
-        })),
-      });
-    })
-    .then(() => {
-      this.salvareStatus = 'success';
-      this.eroareSalvare = '';
-      this.formular.patchValue({ cif: '', denumireAngajator: '' });
-      this.activitati.clear();
-      this.adaugaActivitate();
-      this.stareCif = '';
-      this.warningCertificate = [];
-      this.certificatSalvat.emit();
-      this.cdr.detectChanges();
-      setTimeout(() => {
-        this.salvareStatus = 'idle';
-        this.cdr.detectChanges();
-      }, 4000);
-    })
-    .catch(err => {
-      this.salvareStatus = 'error';
-      this.eroareSalvare = err.message || 'Eroare la salvare';
-      this.cdr.detectChanges();
-      setTimeout(() => {
-        this.salvareStatus = 'idle';
+        denumireAngajator: date.denumireAngajator,
+        numeInspector: this.userSesiune()?.nume || '',
+      })
+      .then((excelResult) => {
+        if (!excelResult.success) throw new Error(excelResult.error || 'Eroare salvare Excel');
+        return this.api.saveCertificatDb({
+          serie: (date.nrSerie ?? '').toString(),
+          data_eliberare: date.data,
+          cif: date.cif,
+          denumire_firma: date.denumireAngajator,
+          tip_document: date.tipDocument,
+          continut: date.textInceput,
+          inspector_username: this.userSesiune()?.email || '',
+          inspector_nume: this.userSesiune()?.nume || '',
+          activitati: this.activitati.controls.map((row, i) => ({
+            nrCrt: i + 1,
+            denumire: row.get('denumireActivitate')?.value || '',
+            codCaen: row.get('codCaen')?.value || '',
+          })),
+        });
+      })
+      .then(() => {
+        this.salvareStatus = 'success';
         this.eroareSalvare = '';
+        this.formular.patchValue({ cif: '', denumireAngajator: '' });
+        this.activitati.clear();
+        this.adaugaActivitate();
+        this.stareCif = '';
+        this.warningCertificate = [];
+        this.certificatSalvat.emit();
         this.cdr.detectChanges();
-      }, 4000);
-    });
+        setTimeout(() => {
+          this.salvareStatus = 'idle';
+          this.cdr.detectChanges();
+        }, 4000);
+      })
+      .catch((err) => {
+        this.salvareStatus = 'error';
+        this.eroareSalvare = err.message || 'Eroare la salvare';
+        this.cdr.detectChanges();
+        setTimeout(() => {
+          this.salvareStatus = 'idle';
+          this.eroareSalvare = '';
+          this.cdr.detectChanges();
+        }, 4000);
+      });
   }
 
   filtreazaCaen(cod: string) {
-    if(!cod) {this.caenFiltratcod = []; return; }
-    this.caenFiltratcod = this.caenList().filter(
-      item => item.cod.startsWith(cod)
-    );
-}
+    if (!cod) {
+      this.caenFiltratcod = [];
+      return;
+    }
+    this.caenFiltratcod = this.caenList().filter((item) => item.cod.startsWith(cod));
+  }
 
   filtreazaDenumire(denumire: string) {
-    if(!denumire) {this.caenFiltratDenumire = []; return;}
-    this.caenFiltratDenumire = this.caenList().filter(
-      item => item.denumire.toLowerCase().includes(denumire.toLocaleLowerCase())
+    if (!denumire) {
+      this.caenFiltratDenumire = [];
+      return;
+    }
+    this.caenFiltratDenumire = this.caenList().filter((item) =>
+      item.denumire.toLowerCase().includes(denumire.toLocaleLowerCase()),
     );
   }
 
@@ -220,7 +227,7 @@ export class CertificatForm implements OnInit{
     const row = this.activitati.at(index) as FormGroup;
     row.patchValue({
       codCaen: item.cod,
-      denumireActivitate: item.denumire
+      denumireActivitate: item.denumire,
     });
     this.caenFiltratcod = [];
     this.caenFiltratDenumire = [];
@@ -228,74 +235,79 @@ export class CertificatForm implements OnInit{
 
   cautaAngajator() {
     const cif = this.formular.get('cif')?.value;
-    if(!cif) return;
+    if (!cif) return;
 
     this.stareCif = '';
     this.warningCertificate = [];
 
-    window.electron.invoke('get-angajator-by-cif', cif)
-      .then(result => {
-        if(result.success) {
-          this.formular.patchValue({
-            denumireAngajator: result.data.denumire
-          });
-          this.stareCif = result.data.stare;
-        } else {
-          this.stareCif = '';
-        }
-        this.cdr.detectChanges();
-      });
+    this.api.getAngajatorByCif(cif).then((result) => {
+      if (result.success) {
+        this.formular.patchValue({ denumireAngajator: result.data.denumire });
+        this.stareCif = result.data.stare;
+      } else {
+        this.stareCif = '';
+      }
+      this.cdr.detectChanges();
+    });
 
-      window.electron.invoke('get-certificate-by-cif', cif)
-      .then(result => {
-        if(result.success && result.data.length > 0) {
-          this.warningCertificate = result.data;
-        } else {
-          this.warningCertificate = [];
-        }
-        this.cdr.detectChanges();
-      })
+    this.api.getCertificateByCif(cif).then((result) => {
+      if (result.success && result.data && result.data.length > 0) {
+        this.warningCertificate = result.data;
+      } else {
+        this.warningCertificate = [];
+      }
+      this.cdr.detectChanges();
+    });
   }
 
   getDataEliberarii(): string {
-  const dataVal = this.formular.getRawValue().data;
-  if (!dataVal || typeof dataVal !== 'string') return '';
-  
-  const parts = dataVal.split('.');
-  if (parts.length !== 3) return dataVal;
-  
-  const luni = ['ianuarie','februarie','martie','aprilie','mai','iunie',
-                 'iulie','august','septembrie','octombrie','noiembrie','decembrie'];
-  const zi = parseInt(parts[0]);
-  const lunaIndex = parseInt(parts[1].toUpperCase()) - 1;
-  const an = parts[2];
-  return `Ziua ${zi} luna ${luni[lunaIndex]} anul ${an}`;
-}
+    const dataVal = this.formular.getRawValue().data;
+    if (!dataVal || typeof dataVal !== 'string') return '';
+
+    const parts = dataVal.split('.');
+    if (parts.length !== 3) return dataVal;
+
+    const luni = [
+      'ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie',
+      'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie',
+    ];
+    const zi = parseInt(parts[0]);
+    const lunaIndex = parseInt(parts[1].toUpperCase()) - 1;
+    const an = parts[2];
+    return `Ziua ${zi} luna ${luni[lunaIndex]} anul ${an}`;
+  }
 
   getSemnatarRol(): string {
-    const s = this.semnatari.find(x => x.nume === this.formular.get('semnatar')?.value);
+    const s = this.semnatari.find((x) => x.nume === this.formular.get('semnatar')?.value);
     return s ? s.rol : '';
   }
 
   getPrintHtml(exemplar: 1 | 2): string {
     const date = this.formular.getRawValue();
-    const activitatiRows = this.activitati.controls.map((row, i) => `
+    const activitatiRows = this.activitati.controls
+      .map(
+        (row, i) => `
       <tr>
         <td style="text-align:center;border:1px solid black;padding:6px">${i + 1}.</td>
         <td style="border:1px solid black;padding:6px">${row.get('denumireActivitate')?.value}</td>
         <td style="text-align:center;border:1px solid black;padding:6px">${row.get('codCaen')?.value}</td>
         <td style="border:1px solid black;padding:6px">${row.get('adresa')?.value}</td>
       </tr>
-    `).join('');
+    `,
+      )
+      .join('');
 
-    const semnaturaHtml = exemplar === 1 ? `
+    const semnaturaHtml =
+      exemplar === 1
+        ? `
       <div style="margin-top:40px;text-align:center">
         <div style="margin-bottom:32px">
           <p style="margin:2px 0">${this.getSemnatarRol()}</p>
           <p style="margin:2px 0">${date.semnatar}</p>
         </div>
       </div>
-    ` : `
+    `
+        : `
       <div style="margin-top:40px;text-align:center">
         <div style="margin-bottom:32px">
           <p style="margin:2px 0">Inspector Șef</p>
@@ -356,18 +368,28 @@ export class CertificatForm implements OnInit{
     `;
   }
 
+  private execPrint(htmlContent: string): Promise<void> {
+    return this.api.printContent(htmlContent).then((result) => {
+      if (result.success) {
+        const w = window.open('', '_blank');
+        if (w) {
+          w.document.write(result.html);
+          w.document.close();
+          w.print();
+        }
+      }
+    });
+  }
+
   tiparesteCurent() {
-    const html = this.getPrintHtml(this.activeExemplar);
-    window.electron.invoke('print-content', html);
+    this.execPrint(this.getPrintHtml(this.activeExemplar));
   }
 
   tiparasteAmbele() {
-    const html1 = this.getPrintHtml(1);
-    const html2 = this.getPrintHtml(2);
-    window.electron.invoke('print-content', html1).then(() => {
-      setTimeout(() => {
-        window.electron.invoke('print-content', html2);
-      }, 1000);
-    });
+    const combinat =
+      this.getPrintHtml(1) +
+      '<div style="page-break-after:always;"></div>' +
+      this.getPrintHtml(2);
+    this.execPrint(combinat);
   }
 }

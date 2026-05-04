@@ -1,0 +1,62 @@
+import { Injectable } from '@angular/core';
+
+@Injectable({ providedIn: 'root' })
+export class ApiService {
+  private async get<T>(path: string): Promise<T> {
+    const res = await fetch(`/api${path}`);
+    return res.json();
+  }
+
+  private async post<T>(path: string, body: unknown): Promise<T> {
+    const res = await fetch(`/api${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return res.json();
+  }
+
+  ping() {
+    return this.get<{ status: string; message: string }>('/health');
+  }
+
+  getCaenList() {
+    return this.get<{ success: boolean; data: any[] }>('/caen');
+  }
+
+  getNextCertNumber() {
+    return this.get<{ success: boolean; lastNumber: number; nextNumber: number; error?: string }>('/certificate/next-number');
+  }
+
+  login(email: string, parola: string) {
+    return this.post<{ success: boolean; data?: any; error?: string }>('/auth/login', { email, parola });
+  }
+
+  getAngajatorByCif(cif: string) {
+    return this.get<{ success: boolean; data?: any; error?: string }>(`/angajatori/cui/${encodeURIComponent(cif)}`);
+  }
+
+  getCertificateByCif(cif: string) {
+    return this.get<{ success: boolean; data?: any[] }>(`/certificate/excel/${encodeURIComponent(cif)}`);
+  }
+
+  saveCertificateExcel(data: any) {
+    return this.post<{ success: boolean; nrCertificat?: number; error?: string }>('/certificate/excel-save', data);
+  }
+
+  saveCertificatDb(data: any) {
+    return this.post<{ success: boolean; nrCertificat?: number; error?: string }>('/certificate', data);
+  }
+
+  printContent(htmlContent: string) {
+    return this.post<{ success: boolean; html: string }>('/print-content', { htmlContent });
+  }
+
+  getIstoric(username: string, isAdmin: boolean) {
+    return this.post<any[]>('/istoric', { username, isAdmin });
+  }
+
+  cautaCertificate(termen: string) {
+    return this.get<any[]>(`/certificate/search?q=${encodeURIComponent(termen)}`);
+  }
+}
