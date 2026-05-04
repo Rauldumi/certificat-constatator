@@ -4,14 +4,17 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { UserSession } from '../login/login';
 import { ApiService } from '../../services/api.service';
+import { EditStateService } from '../../services/edit-state.service';
 
 interface CertificatIstoric {
+  id: number;
   nr_certificat: number;
   data_eliberare: string;
   cif: string;
   denumire_firma: string;
   status: string;
   inspector_nume: string;
+  editat_de: string | null;
 }
 
 @Component({
@@ -28,6 +31,7 @@ export class Istoric implements OnInit {
   cautareText = '';
   incarcare = true;
   eroare = '';
+  incarcareEditId: number | null = null;
 
   private cautareTimeout: ReturnType<typeof setTimeout> | null = null;
 
@@ -35,10 +39,15 @@ export class Istoric implements OnInit {
     private cdr: ChangeDetectorRef,
     private router: Router,
     private api: ApiService,
+    private editState: EditStateService,
   ) {}
 
   ngOnInit() {
     this.incarcaIstoric();
+  }
+
+  get areCertificateEditate(): boolean {
+    return this.certificate.some((c) => c.editat_de);
   }
 
   private incarcaIstoric() {
@@ -86,6 +95,23 @@ export class Istoric implements OnInit {
           this.cdr.detectChanges();
         });
     }, 350);
+  }
+
+  editCertificat(cert: CertificatIstoric) {
+    this.incarcareEditId = cert.id;
+    this.cdr.detectChanges();
+
+    this.api
+      .getCertificatById(cert.id)
+      .then((dateFull) => {
+        this.editState.editData = dateFull;
+        this.router.navigate(['/']);
+      })
+      .catch((err: Error) => {
+        this.eroare = err.message;
+        this.incarcareEditId = null;
+        this.cdr.detectChanges();
+      });
   }
 
   inapoi() {

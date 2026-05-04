@@ -16,6 +16,15 @@ export class ApiService {
     return res.json();
   }
 
+  private async put<T>(path: string, body: unknown): Promise<T> {
+    const res = await fetch(`/api${path}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return res.json();
+  }
+
   ping() {
     return this.get<{ status: string; message: string }>('/health');
   }
@@ -58,5 +67,13 @@ export class ApiService {
 
   cautaCertificate(termen: string) {
     return this.get<any[]>(`/certificate/search?q=${encodeURIComponent(termen)}`);
+  }
+
+  getCertificatById(id: number) {
+    return this.get<any>(`/certificate/${id}`);
+  }
+
+  actualizeazaCertificat(id: number, data: any) {
+    return this.put<{ success: boolean; error?: string }>(`/certificate/${id}`, data);
   }
 }

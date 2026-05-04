@@ -218,6 +218,33 @@ app.post('/api/print-content', (req, res) => {
 });
 
 
+// ─── Certificat complet (trebuie DUPĂ rutele specifice pentru a nu le umbri) ──
+
+app.get('/api/certificate/:id', (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) return res.status(400).json({ error: 'ID invalid' });
+    const cert = db.getCertificatComplet(id);
+    if (!cert) return res.status(404).json({ error: 'Certificat negăsit' });
+    res.json(cert);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.put('/api/certificate/:id', (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (isNaN(id)) return res.status(400).json({ error: 'ID invalid' });
+    db.actualizeazaCertificat(id, req.body);
+    res.json({ success: true });
+  } catch (error) {
+    res.json({ success: false, error: error.message });
+  }
+});
+
+// ─── Angular SPA fallback ─────────────────────────────────────────────────────
+
 app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });

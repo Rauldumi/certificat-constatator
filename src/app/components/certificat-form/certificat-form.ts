@@ -4,6 +4,7 @@ import { CaenItem } from '../../models/caen-item';
 import { UpperCasePipe } from '@angular/common';
 import { UserSession } from '../login/login';
 import { ApiService } from '../../services/api.service';
+import { EditStateService } from '../../services/edit-state.service';
 
 @Component({
   selector: 'app-certificat-form',
@@ -18,16 +19,50 @@ export class CertificatForm implements OnInit {
   userSesiune = input<UserSession | null>(null);
   eroareSalvare: string = '';
   certificatSalvat = output<void>();
+  modEdit = false;
+  editId: number | null = null;
 
   get esteAdmin(): boolean {
     return this.userSesiune()?.rol === 'admin';
   }
 
+  get eticheta(): string {
+    return this.modEdit ? '💾 Actualizează' : '✅ Validează';
+  }
+
   ngOnInit() {
-    this.adaugaActivitate();
-    this.formular.patchValue({
-      nrCertificat: this.nrCertificat(),
-    });
+    const editData = this.editState.editData;
+    if (editData) {
+      this.modEdit = true;
+      this.editId = editData.id;
+      this.editState.editData = null;
+
+      this.formular.patchValue({
+        nrCertificat:      editData.nr_certificat,
+        nrSerie:           parseInt(editData.serie ?? '0') || 0,
+        data:              editData.data_eliberare ?? '',
+        cif:               editData.cif,
+        denumireAngajator: editData.denumire_firma ?? '',
+        tipDocument:       editData.tip_document ?? 'Certificat Constatator',
+        textInceput:       editData.continut ?? '',
+        inspectorIntocmit: editData.inspector_nume ?? '',
+      });
+
+      this.activitati.clear();
+      for (const act of editData.activitati ?? []) {
+        const row = this.newActivitate();
+        row.patchValue({ denumireActivitate: act.denumire, codCaen: act.cod_caen, adresa: '' });
+        this.activitati.push(row);
+      }
+      if (this.activitati.length === 0) this.adaugaActivitate();
+
+      this.formular.get('nrCertificat')?.disable();
+      this.formular.get('nrSerie')?.disable();
+      this.formular.get('data')?.disable();
+    } else {
+      this.adaugaActivitate();
+      this.formular.patchValue({ nrCertificat: this.nrCertificat() });
+    }
   }
 
   caenFiltratcod: CaenItem[] = [];
@@ -69,6 +104,7 @@ export class CertificatForm implements OnInit {
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef,
     private api: ApiService,
+    private editState: EditStateService,
   ) {
     this.formular = this.fb.group({
       tipDocument: ['Certificat Constatator', Validators.required],
@@ -92,20 +128,22 @@ export class CertificatForm implements OnInit {
 
     effect(() => {
       const nr = this.nrCertificat();
-      this.formular.patchValue({ nrCertificat: nr });
-      this.cdr.detectChanges();
+      if (!this.modEdit) {
+        this.formular.patchValue({ nrCertificat: nr });
+        this.cdr.detectChanges();
+      }
     });
 
     effect(() => {
       const nr = this.nrSerie();
-      if (nr > 0) {
+      if (nr > 0 && !this.modEdit) {
         this.formular.patchValue({ nrSerie: nr });
       }
     });
 
     effect(() => {
       const admin = this.userSesiune()?.rol === 'admin';
-      if (admin) {
+      if (admin && !this.modEdit) {
         this.formular.get('nrSerie')?.enable();
         this.formular.get('nrCertificat')?.enable();
         this.formular.get('data')?.enable();
@@ -144,12 +182,50 @@ export class CertificatForm implements OnInit {
     this.activitati.removeAt(index);
   }
 
+  get mesajSucces(): string {
+    return this.modEdit ? 'Certificat actualizat cu succes!' : 'Certificat salvat cu succes!';
+  }
+
   get poateValida(): boolean {
-    return this.formular.valid && this.warningCertificate.length === 0;
+    return this.formular.valid && (this.modEdit || this.warningCertificate.length === 0);
   }
 
   valideaza() {
     if (!this.poateValida) return;
+
+    if (this.modEdit) {
+      const date = this.formular.getRawValue();
+      this.api
+        .actualizeazaCertificat(this.editId!, {
+          cif:            date.cif,
+          denumire_firma: date.denumireAngajator,
+          tip_document:   date.tipDocument,
+          continut:       date.textInceput,
+          inspector_nume: date.inspectorIntocmit,
+          editat_de:      this.userSesiune()?.email || '',
+          activitati: this.activitati.controls.map((row, i) => ({
+            nrCrt:    i + 1,
+            denumire: row.get('denumireActivitate')?.value || '',
+            codCaen:  row.get('codCaen')?.value || '',
+          })),
+        })
+        .then((result) => {
+          if (!result.success) throw new Error(result.error || 'Eroare la actualizare');
+          this.salvareStatus = 'success';
+          this.eroareSalvare = '';
+          this.certificatSalvat.emit();
+          this.cdr.detectChanges();
+          setTimeout(() => { this.salvareStatus = 'idle'; this.cdr.detectChanges(); }, 4000);
+        })
+        .catch((err) => {
+          this.salvareStatus = 'error';
+          this.eroareSalvare = err.message || 'Eroare la actualizare';
+          this.cdr.detectChanges();
+          setTimeout(() => { this.salvareStatus = 'idle'; this.eroareSalvare = ''; this.cdr.detectChanges(); }, 4000);
+        });
+      return;
+    }
+
     const date = this.formular.getRawValue();
 
     this.api

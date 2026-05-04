@@ -71,6 +71,15 @@ function initSchema() {
       importat_la DATETIME DEFAULT CURRENT_TIMESTAMP
     );
   `);
+
+  addEditColumns();
+}
+
+// Adaugă coloanele pentru audit edit — safe pe DB-uri existente
+function addEditColumns() {
+  const database = getDb();
+  try { database.exec(`ALTER TABLE certificate ADD COLUMN editat_de TEXT`); } catch {}
+  try { database.exec(`ALTER TABLE certificate ADD COLUMN editat_la DATETIME`); } catch {}
 }
 
 
@@ -240,10 +249,10 @@ function salveazaCertificat(data) {
   const nrCertificat = getUrmatorulNrCertificat();
 
   const insertCert = database.prepare(`
-    INSERT INTO certificate 
-      (nr_certificat, serie, data_eliberare, cif, denumire_firma, tip_document, 
+    INSERT INTO certificate
+      (nr_certificat, serie, data_eliberare, cif, denumire_firma, tip_document,
        continut, inspector_username, inspector_nume, status, sursa)
-    VALUES 
+    VALUES
       (@nr_certificat, @serie, @data_eliberare, @cif, @denumire_firma, @tip_document,
        @continut, @inspector_username, @inspector_nume, 'activ', 'app')
   `);
@@ -273,6 +282,73 @@ function salveazaCertificat(data) {
   return tranzactie();
 }
 
+function getCertificatComplet(id) {
+  const cert = getDb().prepare(
+    `SELECT * FROM certificate WHERE id = ?`
+  ).get(id);
+
+  if (!cert) return null;
+
+  const activitati = getDb().prepare(
+    `SELECT id, nr_crt, denumire, cod_caen FROM activitati WHERE certificat_id = ? ORDER BY nr_crt`
+  ).all(id);
+
+  return { ...cert, activitati };
+}
+
+function actualizeazaCertificat(id, data) {
+  const database = getDb();
+
+  const updateCert = database.prepare(`
+    UPDATE certificate SET
+      cif            = @cif,
+      denumire_firma = @denumire_firma,
+      tip_document   = @tip_document,
+      continut       = @continut,
+      inspector_nume = @inspector_nume,
+      editat_de      = @editat_de,
+      editat_la      = CURRENT_TIMESTAMP
+    WHERE id = @id
+  `);
+
+  const deleteActivitati = database.prepare(
+    `DELETE FROM activitati WHERE certificat_id = ?`
+  );
+
+  const insertActivitate = database.prepare(`
+    INSERT INTO activitati (certificat_id, nr_crt, denumire, cod_caen)
+    VALUES (@certificat_id, @nr_crt, @denumire, @cod_caen)
+  `);
+
+  const tranzactie = database.transaction(() => {
+    updateCert.run({
+      id,
+      cif:            data.cif,
+      denumire_firma: data.denumire_firma,
+      tip_document:   data.tip_document,
+      continut:       data.continut,
+      inspector_nume: data.inspector_nume,
+      editat_de:      data.editat_de,
+    });
+
+    deleteActivitati.run(id);
+
+    if (data.activitati && Array.isArray(data.activitati)) {
+      for (const act of data.activitati) {
+        insertActivitate.run({
+          certificat_id: id,
+          nr_crt:        act.nrCrt,
+          denumire:      act.denumire,
+          cod_caen:      act.codCaen,
+        });
+      }
+    }
+  });
+
+  tranzactie();
+  return true;
+}
+
 function getIstoricPentruUser(username, isAdmin) {
   return getDb().prepare(
     `SELECT c.*, GROUP_CONCAT(a.cod_caen || ' ' || a.denumire, ' | ') as activitati_text
@@ -287,7 +363,7 @@ function getIstoricPentruUser(username, isAdmin) {
 function cautaCertificate(termen) {
   const t = `%${termen}%`;
   return getDb().prepare(
-    `SELECT nr_certificat, data_eliberare, cif, denumire_firma, status, inspector_nume
+    `SELECT id, nr_certificat, data_eliberare, cif, denumire_firma, status, inspector_nume, editat_de
      FROM certificate
      WHERE denumire_firma LIKE ? OR cif LIKE ? OR CAST(nr_certificat AS TEXT) LIKE ?
      ORDER BY nr_certificat DESC
@@ -304,6 +380,8 @@ module.exports = {
   getCertificateActivePentruCIF,
   getUrmatorulNrCertificat,
   salveazaCertificat,
+  getCertificatComplet,
+  actualizeazaCertificat,
   getIstoricPentruUser,
   cautaCertificate,
 };

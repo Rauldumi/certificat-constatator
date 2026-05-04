@@ -21,7 +21,6 @@
   padding: 28px 24px 48px;
 }
 
-/* ── Topbar ─────────────────────────────────────────── */
 .istoric-topbar {
   display: flex;
   align-items: center;
@@ -55,7 +54,6 @@
   color: var(--primary);
 }
 
-/* ── Căutare ─────────────────────────────────────────── */
 .cautare-row {
   margin-bottom: 20px;
 }
@@ -81,7 +79,6 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 168, 0.1);
 }
 
-/* ── Stări tabel ─────────────────────────────────────── */
 .stare-mesaj {
   padding: 48px 24px;
   text-align: center;
@@ -93,7 +90,6 @@
   color: #b91c1c;
 }
 
-/* ── Tabel ───────────────────────────────────────────── */
 .tabel-scroll {
   overflow-x: auto;
   border-radius: var(--radius);
@@ -156,7 +152,6 @@
   font-size: 13px;
 }
 
-/* ── Badge status ────────────────────────────────────── */
 .badge-status {
   display: inline-block;
   padding: 2px 9px;
@@ -187,7 +182,50 @@
   color: #854d0e;
 }
 
-/* ── Footer ──────────────────────────────────────────── */
+.col-actiuni {
+  width: 44px;
+  text-align: center;
+  padding: 4px 8px;
+}
+
+.col-editat {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.btn-edit {
+  background: none;
+  border: none;
+  color: #4a6fa5;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  line-height: 1;
+}
+
+.btn-edit:hover:not(:disabled) {
+  background: rgba(74, 111, 165, 0.1);
+}
+
+.btn-edit:disabled {
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
 .total-randuri {
   margin-top: 10px;
   text-align: right;

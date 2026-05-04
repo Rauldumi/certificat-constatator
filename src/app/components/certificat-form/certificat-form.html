@@ -144,13 +144,13 @@
   <div class="sectiune">
     <div class="actiuni">
       <button class="btn-primary" type="button" [disabled]="!poateValida" (click)="valideaza()">
-        ✅ Validează
+        {{ eticheta }}
       </button>
       <button class="btn-secondary" type="button" [disabled]="!formular.valid" (click)="showPrintPreview = true">
         🖨️ Printează
       </button>
       @if (salvareStatus === 'success') {
-        <span class="status-success">✅ Certificat salvat cu succes!</span>
+        <span class="status-success">✅ {{ mesajSucces }}</span>
       }
       @if (salvareStatus === 'error') {
         <span class="status-error">❌ {{eroareSalvare || 'Eroare la salvare. Încearcă din nou.' }}</span>
