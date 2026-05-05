@@ -68,6 +68,8 @@ export class CertificatForm implements OnInit {
   caenFiltratcod: CaenItem[] = [];
   caenFiltratDenumire: CaenItem[] = [];
   warningCertificate: { nrInregistrare: any; denumire: string; stare: string }[] = [];
+  adreseFiltrate: { nume: string; tip: string }[] = [];
+  adreseTimeout: ReturnType<typeof setTimeout> | null = null;
 
   tipuriDocumente = ['Certificat Constatator', 'Autorizație de Funcționare'];
 
@@ -255,6 +257,12 @@ export class CertificatForm implements OnInit {
       .then(() => {
         this.salvareStatus = 'success';
         this.eroareSalvare = '';
+        this.activitati.controls.forEach(row => {
+          const adr = row.get('adresa')?.value;
+          if (adr && adr.trim().length >= 5) {
+            this.api.salveazaAdresaCustom(adr.trim());
+          }
+        });
         this.formular.patchValue({ cif: '', denumireAngajator: '' });
         this.activitati.clear();
         this.adaugaActivitate();
@@ -295,6 +303,27 @@ export class CertificatForm implements OnInit {
     this.caenFiltratDenumire = this.caenList().filter((item) =>
       item.denumire.toLowerCase().includes(denumire.toLocaleLowerCase()),
     );
+  }
+
+  filtreazaAdrese(termen: string) {
+    if (this.adreseTimeout) clearTimeout(this.adreseTimeout);
+    if (!termen || termen.length < 2) {
+      this.adreseFiltrate = [];
+      return;
+    }
+    this.adreseTimeout = setTimeout(() => {
+      this.api.cautaAdrese(termen).then(rezultat => {
+        this.adreseFiltrate = Array.isArray(rezultat) ? rezultat : [];
+        this.cdr.detectChanges();
+      });
+    }, 200);
+  }
+
+  selecteazaAdresa(adresa: string, index: number) {
+    const row = this.activitati.at(index) as FormGroup;
+    row.patchValue({ adresa });
+    this.adreseFiltrate = [];
+    this.cdr.detectChanges();
   }
 
   selecteazaCaen(item: CaenItem, index: number) {

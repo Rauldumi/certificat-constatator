@@ -422,6 +422,55 @@ function cautaCertificate(termen) {
   `).all(`%${n}%`, `%${termen.toLowerCase()}%`, `%${termen}%`, `%${termen}%`);
 }
 
+function cautaAdrese(termen) {
+  if (!termen || termen.length < 2) return [];
+  const t = normalizeazaText(termen);
+  const like = `%${t}%`;
+  const likeOrig = `%${termen}%`;
+
+  const strazi = getDb().prepare(`
+    SELECT nume, 'strada' as tip FROM strazi
+    WHERE LOWER(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+      REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+      nume,'ă','a'),'Ă','a'),'â','a'),'Â','a'),
+      'î','i'),'Î','i'),'ș','s'),'Ș','s'),
+      'ț','t'),'Ț','t'),'ş','s'),'ţ','t')
+    ) LIKE ? OR LOWER(nume) LIKE ?
+    LIMIT 8
+  `).all(like, likeOrig);
+
+  const localitati = getDb().prepare(`
+    SELECT nume, tip FROM localitati_bihor
+    WHERE LOWER(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+      REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+      nume,'ă','a'),'Ă','a'),'â','a'),'Â','a'),
+      'î','i'),'Î','i'),'ș','s'),'Ș','s'),
+      'ț','t'),'Ț','t'),'ş','s'),'ţ','t')
+    ) LIKE ? OR LOWER(nume) LIKE ?
+    LIMIT 5
+  `).all(like, likeOrig);
+
+  const custom = getDb().prepare(`
+    SELECT adresa as nume, 'custom' as tip FROM adrese_custom
+    WHERE LOWER(adresa) LIKE ?
+    ORDER BY folosit DESC
+    LIMIT 5
+  `).all(likeOrig);
+
+  return [...custom, ...localitati, ...strazi];
+}
+
+function salveazaAdresaCustom(adresa) {
+  if (!adresa || adresa.trim().length < 5) return;
+  const db = getDb();
+  try {
+    db.prepare(`
+      INSERT INTO adrese_custom (adresa, folosit) VALUES (?, 1)
+      ON CONFLICT(adresa) DO UPDATE SET folosit = folosit + 1
+    `).run(adresa.trim());
+  } catch {}
+}
+
 module.exports = {
   initSchema,
   importAngajatori,
@@ -437,4 +486,6 @@ module.exports = {
   marcheazaPreluat,
   getIstoricPentruUser,
   cautaCertificate,
+  cautaAdrese,
+  salveazaAdresaCustom,
 };

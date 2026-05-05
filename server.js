@@ -101,6 +101,23 @@ app.get('/api/angajatori/search', (req, res) => {
   }
 });
 
+app.get('/api/adrese/search', (req, res) => {
+  try {
+    res.json(db.cautaAdrese(req.query.q || ''));
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/adrese/custom', (req, res) => {
+  try {
+    db.salveazaAdresaCustom(req.body.adresa);
+    res.json({ success: true });
+  } catch (error) {
+    res.json({ success: false });
+  }
+});
+
 
 app.get('/api/certificate/next-number', (_req, res) => {
   try {

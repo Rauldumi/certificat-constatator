@@ -112,7 +112,23 @@
                 </div>
               }
             </td>
-            <td><input formControlName="adresa" placeholder="Localitate / Sat / Comună, Strada ..., Nr. ..., jud. ..."></td>
+            <td class="td-relativ">
+              <input
+                formControlName="adresa"
+                (input)="filtreazaAdrese($any($event.target).value)"
+                autocomplete="off"
+                placeholder="Localitate / Sat / Comună, Strada ..., Nr. ..., jud. ...">
+              @if (adreseFiltrate.length > 0) {
+                <div class="dropdown-autocomplete">
+                  @for (item of adreseFiltrate; track $index) {
+                    <div class="item" (mousedown)="selecteazaAdresa(item.nume, i)">
+                      <strong>{{ item.tip === 'custom' ? '★' : item.tip === 'strada' ? '🛣' : '📍' }}</strong>
+                      {{ item.nume }}
+                    </div>
+                  }
+                </div>
+              }
+            </td>
             <td><button class="btn-sterge" type="button" (click)="stergeActivitate(i)">✕</button></td>
           </tr>
         }

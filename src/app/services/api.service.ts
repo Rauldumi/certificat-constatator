@@ -100,6 +100,16 @@ export class ApiService {
     );
   }
 
+  cautaAdrese(termen: string) {
+    return this.get<{ nume: string; tip: string }[]>(
+      `/adrese/search?q=${encodeURIComponent(termen)}`
+    );
+  }
+
+  salveazaAdresaCustom(adresa: string) {
+    return this.post<{ success: boolean }>('/adrese/custom', { adresa });
+  }
+
   acquireSession(username: string, nume: string) {
     return this.post<{ success: boolean; ocupatDe?: string }>('/session/acquire', { username, nume });
   }
