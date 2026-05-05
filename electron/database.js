@@ -21,9 +21,9 @@ function normalizeazaText(text) {
   return text
     .toLowerCase()
     .normalize('NFD')
-    .replace(/Ș/g, 's').replace(/ș/g, 's') // Ș ș
-    .replace(/Ț/g, 't').replace(/ț/g, 't') // Ț ț
-    .replace(/[̀-ͯ]/g, '')                  // restul diacriticelor (ă,â,î)
+    .replace(/Ș/g, 's').replace(/ș/g, 's')
+    .replace(/Ț/g, 't').replace(/ț/g, 't')
+    .replace(/[̀-ͯ]/g, '')
     .trim();
 }
 
@@ -86,7 +86,6 @@ function initSchema() {
   addEditColumns();
 }
 
-// Adaugă coloanele pentru audit edit — safe pe DB-uri existente
 function addEditColumns() {
   const database = getDb();
   try { database.exec(`ALTER TABLE certificate ADD COLUMN editat_de TEXT`); } catch {}
