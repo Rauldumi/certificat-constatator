@@ -6,7 +6,6 @@ const DB_PATH = path.join(__dirname, '..', 'data', 'certificat.db');
 const db = new Database(DB_PATH);
 db.pragma('journal_mode = WAL');
 
-// 1. Creează tabelele dacă nu există
 db.exec(`
   CREATE TABLE IF NOT EXISTS strazi (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -232,6 +232,14 @@ function cautaAngajatorDupaCUI(cui) {
   ).get(String(cui).trim());
 }
 
+function getCertificatDupaCif(cui) {
+  return getDb().prepare(`
+    SELECT denumire_firma, cif FROM certificate
+    WHERE cif = ? AND denumire_firma IS NOT NULL
+    ORDER BY nr_certificat DESC LIMIT 1
+  `).get(String(cui).trim());
+}
+
 function cautaAngajatoriDupaNume(termen) {
   const t = normalizeazaText(termen);
   return getDb().prepare(`
@@ -475,6 +483,7 @@ module.exports = {
   importAngajatori,
   importCertificateExistente,
   cautaAngajatorDupaCUI,
+  getCertificatDupaCif,
   cautaAngajatoriDupaNume,
   getCertificateActivePentruCIF,
   getUrmatorulNrCertificat,

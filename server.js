@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const ExcelJS = require('exceljs');
 
-const db = require('./electron/database');
+const db = require('./core/database');
 
 const app = express();
 
@@ -56,7 +56,7 @@ app.get('/api/caen', async (_req, res) => {
 app.post('/api/auth/login', (req, res) => {
   try {
     const { email, parola } = req.body;
-    const usersPath = path.join(__dirname, 'electron', 'users.json');
+    const usersPath = path.join(__dirname, 'core', 'users.json');
     const users = JSON.parse(fs.readFileSync(usersPath, 'utf-8'));
     const user = users.find(
       u => u.email.toLowerCase() === email.toLowerCase() && u.parola === parola
@@ -76,10 +76,13 @@ app.get('/api/angajatori/cui/:cui', (req, res) => {
   try {
     const angajator = db.cautaAngajatorDupaCUI(req.params.cui);
     if (angajator) {
-      res.json({ success: true, data: { cif: angajator.cui, denumire: angajator.angajator, stare: '' } });
-    } else {
-      res.json({ success: false, error: 'CIF negăsit' });
+      return res.json({ success: true, data: { cif: angajator.cui, denumire: angajator.angajator, stare: '' } });
     }
+    const fallback = db.getCertificatDupaCif(req.params.cui);
+    if (fallback) {
+      return res.json({ success: true, data: { cif: fallback.cif, denumire: fallback.denumire_firma, stare: '' } });
+    }
+    res.json({ success: false, error: 'CIF negăsit' });
   } catch (error) {
     res.json({ success: false, error: error.message });
   }
@@ -252,11 +255,38 @@ app.get('/api/certificate/:id', (req, res) => {
   }
 });
 
-app.put('/api/certificate/:id', (req, res) => {
+app.put('/api/certificate/:id', async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) return res.status(400).json({ error: 'ID invalid' });
+    const filePath = path.join(__dirname, 'data', 'Certificate_Autorizatii_Finalizat.xlsx');
+    try {
+      const fd = fs.openSync(filePath, 'r+');
+      fs.closeSync(fd);
+    } catch (err) {
+      if (err.code === 'EBUSY') {
+        return res.json({ success: false, error: `EBUSY: resource busy or locked, open '${filePath}'` });
+      }
+    }
     db.actualizeazaCertificat(id, req.body);
+    const cert = db.getCertificatComplet(id);
+    if (cert && cert.nr_certificat) {
+      try {
+        const workbook = new ExcelJS.Workbook();
+        await workbook.xlsx.readFile(filePath);
+        const sheet = workbook.worksheets[0];
+        sheet.eachRow((row) => {
+          const val = row.getCell(4).value;
+          if (val !== null && val !== undefined && Number(val) === cert.nr_certificat) {
+            row.getCell(6).value = cert.cif;
+            row.getCell(7).value = cert.denumire_firma;
+          }
+        });
+        await workbook.xlsx.writeFile(filePath);
+      } catch (excelErr) {
+        console.error('[Excel] Eroare la actualizare Excel:', excelErr.message);
+      }
+    }
     res.json({ success: true });
   } catch (error) {
     res.json({ success: false, error: error.message });
@@ -269,7 +299,7 @@ app.patch('/api/certificate/:id/anuleaza', async (req, res) => {
     if (isNaN(id)) return res.status(400).json({ error: 'ID invalid' });
 
     const { username, nrCertificatAnulat } = req.body;
-    const usersPath = path.join(__dirname, 'electron', 'users.json');
+    const usersPath = path.join(__dirname, 'core', 'users.json');
     const users = JSON.parse(fs.readFileSync(usersPath, 'utf-8'));
     const user = users.find(u => u.email.toLowerCase() === (username || '').toLowerCase());
     if (!user || user.rol !== 'admin') {

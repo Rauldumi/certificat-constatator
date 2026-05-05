@@ -5,6 +5,7 @@ import { UpperCasePipe } from '@angular/common';
 import { UserSession } from '../login/login';
 import { ApiService } from '../../services/api.service';
 import { EditStateService } from '../../services/edit-state.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-certificat-form',
@@ -56,9 +57,11 @@ export class CertificatForm implements OnInit {
       }
       if (this.activitati.length === 0) this.adaugaActivitate();
 
-      this.formular.get('nrCertificat')?.disable();
-      this.formular.get('nrSerie')?.disable();
-      this.formular.get('data')?.disable();
+      if (!this.esteAdmin) {
+        this.formular.get('nrCertificat')?.disable();
+        this.formular.get('nrSerie')?.disable();
+        this.formular.get('data')?.disable();
+      }
     } else {
       this.adaugaActivitate();
       this.formular.patchValue({ nrCertificat: this.nrCertificat() });
@@ -107,6 +110,7 @@ export class CertificatForm implements OnInit {
     private cdr: ChangeDetectorRef,
     private api: ApiService,
     private editState: EditStateService,
+    private router: Router,
   ) {
     this.formular = this.fb.group({
       tipDocument: ['Certificat Constatator', Validators.required],
@@ -147,7 +151,7 @@ export class CertificatForm implements OnInit {
         this.formular.get('nrSerie')?.enable();
         this.formular.get('nrCertificat')?.enable();
         this.formular.get('data')?.enable();
-      } else {
+      } else if (!this.modEdit || !admin) {
         this.formular.get('nrSerie')?.disable();
         this.formular.get('nrCertificat')?.disable();
         this.formular.get('data')?.disable();
@@ -215,7 +219,12 @@ export class CertificatForm implements OnInit {
           this.eroareSalvare = '';
           this.certificatSalvat.emit();
           this.cdr.detectChanges();
-          setTimeout(() => { this.salvareStatus = 'idle'; this.cdr.detectChanges(); }, 4000);
+          setTimeout(() => {
+            this.modEdit = false;
+            this.editId = null;
+            this.router.navigate(['/istoric']);
+            this.cdr.detectChanges();
+          }, 2000);
         })
         .catch((err) => {
           this.salvareStatus = 'error';

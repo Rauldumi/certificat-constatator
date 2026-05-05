@@ -50,3 +50,11 @@ data/*.xlsx
 data/*.db
 data/*.db-shm
 data/*.db-wal
+
+# Date sensibile - utilizatori și parole
+core/users.json
+
+# Fișiere de lucru
+data/Print/
+logo.png
+electron-to-express-map.md

@@ -1,6 +1,6 @@
 {
   "name": "certificat-constatator",
-  "main": "electron/main.js",
+  "main": "server.js",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
