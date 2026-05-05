@@ -46,6 +46,11 @@ Thumbs.db
 #Date locale Excel
 data/*.xlsx
 
+# Documente Word și text
+*.doc
+*.docx
+*.txt
+
 # SQLite
 data/*.db
 data/*.db-shm
