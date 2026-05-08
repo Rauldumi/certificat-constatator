@@ -146,6 +146,13 @@ export class CertificatForm implements OnInit {
     });
 
     effect(() => {
+      const nume = this.userSesiune()?.nume;
+      if (nume && !this.modEdit) {
+        this.formular.patchValue({ inspectorIntocmit: nume });
+      }
+    });
+
+    effect(() => {
       const admin = this.userSesiune()?.rol === 'admin';
       if (admin && !this.modEdit) {
         this.formular.get('nrSerie')?.enable();
