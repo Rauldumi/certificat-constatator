@@ -40,6 +40,22 @@ export class Istoric implements OnInit {
   eroarePreluareId: number | null = null;
   eroarePreluareText: string = '';
 
+  showFiltreModal: boolean = false;
+  filtruStatus: string = '';
+  filtruPreluat: string = '';
+  filtruInspector: string = '';
+
+  inspectori: string[] = [
+    'Marin Cristian', 'Stoica Elena', 'Dumitru Florin', 'Constantin Maria',
+    'Diaconu Radu', 'Tudor Ioana', 'Stan Carmen', 'Neagu Adrian',
+    'Matei Laura', 'Voicu Bogdan', 'Sava Mihai', 'Barbu Cosmin',
+    'Popescu Ion', 'Ionescu Vasile', 'Georgescu Andrei', 'Raul'
+  ];
+
+  filtruStatusTemp: string = '';
+  filtruPreluatTemp: string = '';
+  filtruInspectorTemp: string = '';
+
   private cautareTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
@@ -55,6 +71,20 @@ export class Istoric implements OnInit {
 
   get areCertificateEditate(): boolean {
     return this.certificate.some((c) => c.editat_de);
+  }
+
+  get certificateFiltrate(): CertificatIstoric[] {
+    return this.certificate.filter(cert => {
+      if (this.filtruStatus && cert.status !== this.filtruStatus) return false;
+      if (this.filtruPreluat === 'preluat' && !cert.data_preluare) return false;
+      if (this.filtruPreluat === 'nepreluat' && cert.data_preluare) return false;
+      if (this.filtruInspector && cert.inspector_nume !== this.filtruInspector) return false;
+      return true;
+    });
+  }
+
+  get areFiltrePuse(): boolean {
+    return !!(this.filtruStatus || this.filtruPreluat || this.filtruInspector);
   }
 
   incarcaIstoric() {
@@ -174,6 +204,29 @@ export class Istoric implements OnInit {
 
   anuleazaConfirmare() {
     this.confirmareAnulareId = null;
+    this.cdr.detectChanges();
+  }
+
+  deschideFiltreModal() {
+    this.filtruStatusTemp = this.filtruStatus;
+    this.filtruPreluatTemp = this.filtruPreluat;
+    this.filtruInspectorTemp = this.filtruInspector;
+    this.showFiltreModal = true;
+    this.cdr.detectChanges();
+  }
+
+  salveazaFiltre() {
+    this.filtruStatus = this.filtruStatusTemp;
+    this.filtruPreluat = this.filtruPreluatTemp;
+    this.filtruInspector = this.filtruInspectorTemp;
+    this.showFiltreModal = false;
+    this.cdr.detectChanges();
+  }
+
+  reseteazaFiltre() {
+    this.filtruStatusTemp = '';
+    this.filtruPreluatTemp = '';
+    this.filtruInspectorTemp = '';
     this.cdr.detectChanges();
   }
 

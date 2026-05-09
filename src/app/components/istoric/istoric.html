@@ -13,6 +13,10 @@
       [(ngModel)]="cautareText"
       (ngModelChange)="onCautare()"
     />
+    <button class="btn-filtre" (click)="deschideFiltreModal()"
+            [class.btn-filtre-activ]="areFiltrePuse">
+      ⚙ Filtre {{ areFiltrePuse ? '●' : '' }}
+    </button>
   </div>
 
   @if (incarcare) {
@@ -41,7 +45,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (cert of certificate; track cert.id) {
+          @for (cert of certificateFiltrate; track cert.id) {
             <tr>
               <td class="col-centrat">{{ cert.nr_certificat }}</td>
               <td class="col-centrat col-data">{{ cert.data_eliberare }}</td>
@@ -141,7 +145,62 @@
         </tbody>
       </table>
     </div>
-    <div class="total-randuri">{{ certificate.length }} înregistrări</div>
+    <div class="total-randuri">{{ certificateFiltrate.length }} înregistrări</div>
+  }
+
+  @if (showFiltreModal) {
+    <div class="filtre-overlay" (click)="showFiltreModal = false">
+      <div class="filtre-modal" (click)="$event.stopPropagation()">
+        <h3 class="filtre-titlu">Filtre</h3>
+
+        <div class="filtre-sectiune">
+          <p class="filtre-sectiune-titlu">Status</p>
+          <label class="filtre-optiune">
+            <input type="radio" name="filtruStatus" [(ngModel)]="filtruStatusTemp" value=""> Toate
+          </label>
+          <label class="filtre-optiune">
+            <input type="radio" name="filtruStatus" [(ngModel)]="filtruStatusTemp" value="activ"> Activ
+          </label>
+          <label class="filtre-optiune">
+            <input type="radio" name="filtruStatus" [(ngModel)]="filtruStatusTemp" value="anulat"> Anulat
+          </label>
+          <label class="filtre-optiune">
+            <input type="radio" name="filtruStatus" [(ngModel)]="filtruStatusTemp" value="finalizat"> Finalizat
+          </label>
+        </div>
+
+        <div class="filtre-sectiune">
+          <p class="filtre-sectiune-titlu">Preluat</p>
+          <label class="filtre-optiune">
+            <input type="radio" name="filtruPreluat" [(ngModel)]="filtruPreluatTemp" value=""> Toate
+          </label>
+          <label class="filtre-optiune">
+            <input type="radio" name="filtruPreluat" [(ngModel)]="filtruPreluatTemp" value="preluat"> Preluat
+          </label>
+          <label class="filtre-optiune">
+            <input type="radio" name="filtruPreluat" [(ngModel)]="filtruPreluatTemp" value="nepreluat"> Nepreluat
+          </label>
+        </div>
+
+        <div class="filtre-sectiune">
+          <p class="filtre-sectiune-titlu">Inspector</p>
+          <label class="filtre-optiune">
+            <input type="radio" name="filtruInspector" [(ngModel)]="filtruInspectorTemp" value=""> Toți
+          </label>
+          @for (inspector of inspectori; track inspector) {
+            <label class="filtre-optiune">
+              <input type="radio" name="filtruInspector" [(ngModel)]="filtruInspectorTemp" [value]="inspector">
+              {{ inspector }}
+            </label>
+          }
+        </div>
+
+        <div class="filtre-actiuni">
+          <button class="btn-secondary" (click)="reseteazaFiltre()">Resetează</button>
+          <button class="btn-primary" (click)="salveazaFiltre()">Salvează filtrele</button>
+        </div>
+      </div>
+    </div>
   }
 
 </div>
