@@ -257,6 +257,15 @@ function cautaAngajatoriDupaNume(termen) {
   `).all(`%${t}%`, `%${termen.toLowerCase()}%`);
 }
 
+function cautaAngajatoriDupaCIF(termen) {
+  if (!termen || termen.length < 3) return [];
+  return getDb().prepare(`
+    SELECT cui, angajator FROM angajatori
+    WHERE cui LIKE ?
+    LIMIT 10
+  `).all(`%${termen}%`);
+}
+
 function getCertificateActivePentruCIF(cif) {
   return getDb().prepare(
     `SELECT nr_certificat, data_eliberare, status, inspector_nume
@@ -388,11 +397,17 @@ function anuleazaCertificat(id, nrCertificatAnulat) {
   `).run(nrCertificatAnulat || null, id);
 }
 
-function marcheazaPreluat(id) {
+function marcheazaPreluat(id, dataPreluare) {
   return getDb().prepare(`
     UPDATE certificate
-    SET data_preluare = date('now')
-    WHERE id = ? AND data_preluare IS NULL
+    SET data_preluare = ?
+    WHERE id = ?
+  `).run(dataPreluare, id);
+}
+
+function resetDataPreluare(id) {
+  return getDb().prepare(`
+    UPDATE certificate SET data_preluare = NULL WHERE id = ?
   `).run(id);
 }
 
@@ -485,6 +500,7 @@ module.exports = {
   cautaAngajatorDupaCUI,
   getCertificatDupaCif,
   cautaAngajatoriDupaNume,
+  cautaAngajatoriDupaCIF,
   getCertificateActivePentruCIF,
   getUrmatorulNrCertificat,
   salveazaCertificat,
@@ -496,4 +512,5 @@ module.exports = {
   cautaCertificate,
   cautaAdrese,
   salveazaAdresaCustom,
+  resetDataPreluare,
 };

@@ -30,9 +30,10 @@
             <th>Data</th>
             <th>CIF</th>
             <th>Denumire Firmă</th>
+            <th>Preluat</th>
             <th>Status</th>
             <th>Inspector</th>
-            <th>Preluat</th>
+            <th>Data Preluării</th>
             @if (areCertificateEditate) {
               <th>Editat de</th>
             }
@@ -47,17 +48,39 @@
               <td class="col-mono">{{ cert.cif }}</td>
               <td>{{ cert.denumire_firma }}</td>
               <td class="col-centrat">
+                @if (cert.data_preluare) {
+                  <span class="badge-status badge-preluat">Preluat</span>
+                } @else {
+                  <span class="badge-status badge-nepreluat">Nepreluat</span>
+                }
+              </td>
+              <td class="col-centrat">
                 <span class="badge-status" [ngClass]="clasaStatus(cert.status)">
                   {{ cert.status }}
                 </span>
               </td>
               <td>{{ cert.inspector_nume }}</td>
               <td class="col-preluat">
-                @if (cert.data_preluare) {
-                  <span class="preluat-data">✓ {{ cert.data_preluare }}</span>
+                @if (preluareInputId === cert.id) {
+                  <div class="preluare-container">
+                    <span class="confirmare-inline">
+                      <input type="text" [(ngModel)]="preluareDataInput"
+                             placeholder="DD.MM.YYYY" class="input-data-preluare">
+                      <button class="btn-confirma-da" (click)="confirmaPreluare(cert)">Da</button>
+                      <button class="btn-confirma-nu" (click)="anuleazaPreluare()">Nu</button>
+                    </span>
+                    @if (eroarePreluareId === cert.id) {
+                      <div class="eroare-preluare-inline">⚠️ {{ eroarePreluareText }}</div>
+                    }
+                  </div>
+                } @else if (cert.data_preluare) {
+                  <span class="preluat-data" title="Click pentru a modifica data"
+                        style="cursor:pointer" (click)="initiazaPreluare(cert)">
+                    ✓ {{ cert.data_preluare }}
+                  </span>
                 } @else if (cert.status === 'activ') {
                   <button class="btn-preluat" title="Marchează ca preluat"
-                          (click)="marcheazaPreluat(cert)">
+                          (click)="initiazaPreluare(cert)">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="20 6 9 17 4 12"/>

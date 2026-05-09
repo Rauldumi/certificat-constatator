@@ -70,6 +70,7 @@ export class CertificatForm implements OnInit {
 
   caenFiltratcod: CaenItem[] = [];
   caenFiltratDenumire: CaenItem[] = [];
+  cifSuggestii: { cui: string; angajator: string }[] = [];
   warningCertificate: { nrInregistrare: any; denumire: string; stare: string }[] = [];
   adreseFiltrate: { nume: string; tip: string }[] = [];
   adreseTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -356,6 +357,26 @@ export class CertificatForm implements OnInit {
     const val = (event.target as HTMLInputElement).value.replace(/[^0-9]/g, '');
     this.formular.get('cif')?.setValue(val, { emitEvent: false });
     (event.target as HTMLInputElement).value = val;
+    this.onCifInput(val);
+  }
+
+  onCifInput(valoare: string) {
+    if (valoare.length >= 3) {
+      this.api.cautaAngajatoriByCIF(valoare).then(rezultat => {
+        this.cifSuggestii = Array.isArray(rezultat) ? rezultat : [];
+        this.cdr.detectChanges();
+      });
+    } else {
+      this.cifSuggestii = [];
+    }
+  }
+
+  selecteazaAngajatorDinLista(item: { cui: string; angajator: string }) {
+    this.formular.get('cif')?.setValue(item.cui);
+    this.formular.get('denumireAngajator')?.setValue(item.angajator);
+    this.cifSuggestii = [];
+    this.cautaAngajator();
+    this.cdr.detectChanges();
   }
 
   cautaAngajator() {

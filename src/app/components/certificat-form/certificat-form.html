@@ -35,9 +35,18 @@
   <div class="sectiune">
     <p class="sectiune-titlu">Angajator</p>
     <div class="row row-2">
-      <div class="camp">
+      <div class="camp" style="position:relative">
         <label>CIF</label>
         <input formControlName="cif" placeholder="ex: 12345678" (input)="filtreazaCif($event)" (blur)="cautaAngajator()">
+        @if (cifSuggestii.length > 0) {
+          <div class="dropdown-autocomplete">
+            @for (item of cifSuggestii; track item.cui) {
+              <div class="item" (mousedown)="selecteazaAngajatorDinLista(item)">
+                <strong>{{ item.cui }}</strong> — {{ item.angajator }}
+              </div>
+            }
+          </div>
+        }
       </div>
       <div class="camp">
         <label>Denumire Angajator</label>

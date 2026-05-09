@@ -50,6 +50,12 @@ export class ApiService {
     return this.post<{ success: boolean; data?: any; error?: string }>('/auth/login', { email, parola });
   }
 
+  cautaAngajatoriByCIF(termen: string) {
+    return this.get<{ cui: string; angajator: string }[]>(
+      `/angajatori/search-cif?q=${encodeURIComponent(termen)}`
+    );
+  }
+
   getAngajatorByCif(cif: string) {
     return this.get<{ success: boolean; data?: any; error?: string }>(`/angajatori/cui/${encodeURIComponent(cif)}`);
   }
@@ -93,10 +99,10 @@ export class ApiService {
     );
   }
 
-  marcheazaPreluat(id: number) {
+  marcheazaPreluat(id: number, dataPreluare: string) {
     return this.patch<{ success: boolean; data_preluare?: string; error?: string }>(
       `/certificate/${id}/preluat`,
-      {}
+      { dataPreluare }
     );
   }
 

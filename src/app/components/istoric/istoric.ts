@@ -35,6 +35,10 @@ export class Istoric implements OnInit {
   eroare = '';
   incarcareEditId: number | null = null;
   confirmareAnulareId: number | null = null;
+  preluareInputId: number | null = null;
+  preluareDataInput: string = '';
+  eroarePreluareId: number | null = null;
+  eroarePreluareText: string = '';
 
   private cautareTimeout: ReturnType<typeof setTimeout> | null = null;
 
@@ -117,13 +121,37 @@ export class Istoric implements OnInit {
       });
   }
 
-  marcheazaPreluat(cert: CertificatIstoric) {
-    this.api.marcheazaPreluat(cert.id).then(result => {
+  initiazaPreluare(cert: CertificatIstoric) {
+    this.preluareInputId = cert.id;
+    this.preluareDataInput = cert.data_preluare ?? '';
+    this.cdr.detectChanges();
+  }
+
+  confirmaPreluare(cert: CertificatIstoric) {
+    this.api.marcheazaPreluat(cert.id, this.preluareDataInput).then(result => {
       if (result.success) {
-        cert.data_preluare = result.data_preluare ?? null;
+        cert.data_preluare = this.preluareDataInput;
+        this.preluareInputId = null;
+        this.eroarePreluareId = null;
+        this.eroarePreluareText = '';
         this.cdr.detectChanges();
+      } else {
+        this.eroarePreluareId = cert.id;
+        this.eroarePreluareText = result.error || 'Eroare la salvare.';
+        this.cdr.detectChanges();
+        setTimeout(() => {
+          this.preluareInputId = null;
+          this.eroarePreluareId = null;
+          this.eroarePreluareText = '';
+          this.cdr.detectChanges();
+        }, 5000);
       }
     });
+  }
+
+  anuleazaPreluare() {
+    this.preluareInputId = null;
+    this.cdr.detectChanges();
   }
 
   initiazaAnulare(cert: CertificatIstoric) {

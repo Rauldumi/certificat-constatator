@@ -104,6 +104,14 @@ app.get('/api/angajatori/search', (req, res) => {
   }
 });
 
+app.get('/api/angajatori/search-cif', (req, res) => {
+  try {
+    res.json(db.cautaAngajatoriDupaCIF(req.query.q || ''));
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 app.get('/api/adrese/search', (req, res) => {
   try {
     res.json(db.cautaAdrese(req.query.q || ''));
@@ -338,7 +346,9 @@ app.patch('/api/certificate/:id/preluat', async (req, res) => {
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) return res.status(400).json({ error: 'ID invalid' });
 
-    db.marcheazaPreluat(id);
+    const { dataPreluare } = req.body;
+
+    db.marcheazaPreluat(id, dataPreluare);
 
     const cert = db.getCertificatComplet(id);
     if (cert && cert.nr_certificat) {
@@ -347,20 +357,29 @@ app.patch('/api/certificate/:id/preluat', async (req, res) => {
         const filePath = path.join(__dirname, 'data', 'Certificate_Autorizatii_Finalizat.xlsx');
         await workbook.xlsx.readFile(filePath);
         const sheet = workbook.worksheets[0];
-        sheet.eachRow((row) => {
+        const headerRow = sheet.getRow(1);
+        if (!headerRow.getCell(11).value) {
+          headerRow.getCell(11).value = 'Data Preluarii';
+          headerRow.commit();
+        }
+        sheet.eachRow((row, rowNumber) => {
+          if (rowNumber === 1) return;
           const val = row.getCell(4).value;
           if (val !== null && val !== undefined && Number(val) === cert.nr_certificat) {
             row.getCell(8).value = 'Finalizat';
+            row.getCell(11).value = dataPreluare || new Date().toLocaleDateString('ro-RO');
+            row.commit();
           }
         });
         await workbook.xlsx.writeFile(filePath);
       } catch (excelErr) {
         console.error('[Excel] Eroare la marcare preluat Excel:', excelErr.message);
+        db.resetDataPreluare(id);
+        return res.json({ success: false, error: 'Fișierul Excel este deschis. Închide-l și încearcă din nou.' });
       }
     }
 
-    const data_preluare = new Date().toLocaleDateString('ro-RO');
-    res.json({ success: true, data_preluare });
+    res.json({ success: true, data_preluare: dataPreluare });
   } catch (error) {
     res.json({ success: false, error: error.message });
   }
