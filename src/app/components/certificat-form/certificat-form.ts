@@ -352,6 +352,12 @@ export class CertificatForm implements OnInit {
     this.caenFiltratDenumire = [];
   }
 
+  filtreazaCif(event: Event) {
+    const val = (event.target as HTMLInputElement).value.replace(/[^0-9]/g, '');
+    this.formular.get('cif')?.setValue(val, { emitEvent: false });
+    (event.target as HTMLInputElement).value = val;
+  }
+
   cautaAngajator() {
     const cif = this.formular.get('cif')?.value;
     if (!cif) return;

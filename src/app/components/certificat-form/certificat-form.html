@@ -37,7 +37,7 @@
     <div class="row row-2">
       <div class="camp">
         <label>CIF</label>
-        <input formControlName="cif" placeholder="ex: 12345678" (blur)="cautaAngajator()">
+        <input formControlName="cif" placeholder="ex: 12345678" (input)="filtreazaCif($event)" (blur)="cautaAngajator()">
       </div>
       <div class="camp">
         <label>Denumire Angajator</label>
