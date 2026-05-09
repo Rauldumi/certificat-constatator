@@ -179,7 +179,7 @@ app.get('/api/certificate/excel/:cif', async (req, res) => {
       if (rowNumber === 1) return;
       const cifRow = row.getCell(6).value;
       const stareNormalizata = row.getCell(8).value?.toString().trim().toUpperCase() ?? '';
-      const esteActiv = stareNormalizata !== 'FINALIZAT' && stareNormalizata !== 'RESPINS';
+      const esteActiv = stareNormalizata !== 'RESPINS';
       if (cifRow && cifRow.toString().trim() === cif.toString().trim() && esteActiv) {
         certificate.push({
           nrInregistrare: row.getCell(4).value,
@@ -190,6 +190,62 @@ app.get('/api/certificate/excel/:cif', async (req, res) => {
     });
 
     res.json({ success: true, data: certificate });
+  } catch (error) {
+    res.json({ success: false, error: error.message });
+  }
+});
+
+app.post('/api/certificate/valideaza', async (req, res) => {
+  try {
+    const {
+      cif, denumireAngajator, nrCertificat, data, tipDocument, continut,
+      serie, inspector_username, inspector_nome, activitati, numeInspector, semnatar,
+    } = req.body;
+
+    db.anuleazaCertificateActivePentruCIF(cif);
+
+    const nrSalvat = db.salveazaCertificat({
+      serie:              (serie ?? '').toString(),
+      data_eliberare:     data,
+      cif,
+      denumire_firma:     denumireAngajator,
+      tip_document:       tipDocument,
+      continut,
+      inspector_username,
+      inspector_nume:     inspector_nome,
+      activitati,
+    });
+
+    const filePath = path.join(__dirname, 'data', 'Certificate_Autorizatii_Finalizat.xlsx');
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.readFile(filePath);
+    const sheet = workbook.worksheets[0];
+
+    sheet.eachRow((row, rowNumber) => {
+      if (rowNumber === 1) return;
+      const cifRow = row.getCell(6).value;
+      if (cifRow && cifRow.toString().trim() === cif.toString().trim()) {
+        const stare = row.getCell(8).value?.toString().trim().toUpperCase() ?? '';
+        if (stare === 'ACTIV' || stare === 'FINALIZAT') {
+          row.getCell(8).value = 'Anulat';
+        }
+      }
+    });
+
+    sheet.insertRow(2, [
+      null, null, null,
+      nrSalvat,
+      data,
+      cif,
+      denumireAngajator,
+      'Activ',
+      'Program',
+      numeInspector,
+    ]);
+
+    await workbook.xlsx.writeFile(filePath);
+
+    res.json({ success: true, nrCertificat: nrSalvat });
   } catch (error) {
     res.json({ success: false, error: error.message });
   }

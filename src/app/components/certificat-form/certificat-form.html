@@ -174,11 +174,31 @@
       @if (salvareStatus === 'error') {
         <span class="status-error">❌ {{eroareSalvare || 'Eroare la salvare. Încearcă din nou.' }}</span>
       }
-      @if (warningCertificate.length > 0) {
-        <span class="blocat-msg">Anulează certificatele active înainte de a valida</span>
-      }
     </div>
   </div>
+
+  @if (showModalConfirmare) {
+    <div class="modal-overlay" (click)="anuleazaModalConfirmare()">
+      <div class="modal-confirmare" (click)="$event.stopPropagation()">
+        <div class="modal-icon">⚠️</div>
+        <h3 class="modal-titlu">Confirmare validare</h3>
+        <p class="modal-text">
+          Există <strong>{{ warningCertificate.length }}</strong> certificate active
+          pentru CIF-ul <strong>{{ formular.getRawValue().cif }}</strong>.
+          Dacă continui, acestea vor fi anulate automat.
+        </p>
+        <div class="modal-lista">
+          @for (cert of warningCertificate; track $index) {
+            <div class="modal-cert-item">• Nr. {{ cert.nrInregistrare }} — {{ cert.denumire }}</div>
+          }
+        </div>
+        <div class="modal-actiuni">
+          <button class="btn-secondary" (click)="anuleazaModalConfirmare()">Nu, renunț</button>
+          <button class="btn-primary" (click)="confirmaValidareModal()">Da, continui</button>
+        </div>
+      </div>
+    </div>
+  }
 
   @if (showPrintPreview) {
     <div class="print-overlay" (click)="showPrintPreview = false">

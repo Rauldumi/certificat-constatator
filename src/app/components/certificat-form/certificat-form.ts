@@ -102,6 +102,7 @@ export class CertificatForm implements OnInit {
 
   stareCif: string = '';
   showPrintPreview = false;
+  showModalConfirmare = false;
   activeExemplar: 1 | 2 = 1;
 
   formular: FormGroup;
@@ -199,7 +200,7 @@ export class CertificatForm implements OnInit {
   }
 
   get poateValida(): boolean {
-    return this.formular.valid && (this.modEdit || this.warningCertificate.length === 0);
+    return this.formular.valid;
   }
 
   valideaza() {
@@ -243,6 +244,12 @@ export class CertificatForm implements OnInit {
       return;
     }
 
+    if (this.warningCertificate.length > 0) {
+      this.showModalConfirmare = true;
+      this.cdr.detectChanges();
+      return;
+    }
+
     const date = this.formular.getRawValue();
 
     this.api
@@ -272,6 +279,71 @@ export class CertificatForm implements OnInit {
         });
       })
       .then(() => {
+        this.salvareStatus = 'success';
+        this.eroareSalvare = '';
+        this.activitati.controls.forEach(row => {
+          const adr = row.get('adresa')?.value;
+          if (adr && adr.trim().length >= 5) {
+            this.api.salveazaAdresaCustom(adr.trim());
+          }
+        });
+        this.formular.patchValue({ cif: '', denumireAngajator: '' });
+        this.activitati.clear();
+        this.adaugaActivitate();
+        this.stareCif = '';
+        this.warningCertificate = [];
+        this.certificatSalvat.emit();
+        this.cdr.detectChanges();
+        setTimeout(() => {
+          this.salvareStatus = 'idle';
+          this.cdr.detectChanges();
+        }, 4000);
+      })
+      .catch((err) => {
+        this.salvareStatus = 'error';
+        this.eroareSalvare = err.message || 'Eroare la salvare';
+        this.cdr.detectChanges();
+        setTimeout(() => {
+          this.salvareStatus = 'idle';
+          this.eroareSalvare = '';
+          this.cdr.detectChanges();
+        }, 4000);
+      });
+  }
+
+  confirmaValidareModal() {
+    this.showModalConfirmare = false;
+    this.salveazaCuAnulare();
+  }
+
+  anuleazaModalConfirmare() {
+    this.showModalConfirmare = false;
+    this.cdr.detectChanges();
+  }
+
+  salveazaCuAnulare() {
+    const date = this.formular.getRawValue();
+    this.api
+      .valideazaSiAnuleaza({
+        cif:               date.cif,
+        denumireAngajator: date.denumireAngajator,
+        nrCertificat:      date.nrCertificat,
+        data:              date.data,
+        tipDocument:       date.tipDocument,
+        continut:          date.textInceput,
+        serie:             (date.nrSerie ?? '').toString(),
+        inspector_username: this.userSesiune()?.email || '',
+        inspector_nome:    this.userSesiune()?.nume || '',
+        activitati: this.activitati.controls.map((row, i) => ({
+          nrCrt:    i + 1,
+          denumire: row.get('denumireActivitate')?.value || '',
+          codCaen:  row.get('codCaen')?.value || '',
+        })),
+        numeInspector: this.userSesiune()?.nume || '',
+        semnatar:      date.semnatar,
+      })
+      .then((result) => {
+        if (!result.success) throw new Error(result.error || 'Eroare la salvare');
         this.salvareStatus = 'success';
         this.eroareSalvare = '';
         this.activitati.controls.forEach(row => {

@@ -270,11 +270,20 @@ function cautaAngajatoriDupaCIF(termen) {
 
 function getCertificateActivePentruCIF(cif) {
   return getDb().prepare(
-    `SELECT nr_certificat, data_eliberare, status, inspector_nume
+    `SELECT nr_certificat, data_eliberare, status, inspector_nume, denumire_firma
      FROM certificate
-     WHERE cif = ? AND status = 'activ'
+     WHERE cif = ? AND status IN ('activ', 'finalizat')
      ORDER BY nr_certificat DESC`
   ).all(String(cif).trim());
+}
+
+function anuleazaCertificateActivePentruCIF(cif) {
+  const result = getDb().prepare(`
+    UPDATE certificate
+    SET status = 'anulat', data_anulare = date('now')
+    WHERE cif = ? AND status IN ('activ', 'finalizat')
+  `).run(String(cif).trim());
+  return result.changes;
 }
 
 function getUrmatorulNrCertificat() {
@@ -520,6 +529,7 @@ module.exports = {
   getCertificatComplet,
   actualizeazaCertificat,
   anuleazaCertificat,
+  anuleazaCertificateActivePentruCIF,
   reactiveazaCertificat,
   marcheazaPreluat,
   getIstoricPentruUser,

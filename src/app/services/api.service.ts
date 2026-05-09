@@ -68,6 +68,10 @@ export class ApiService {
     return this.post<{ success: boolean; nrCertificat?: number; error?: string }>('/certificate/excel-save', data);
   }
 
+  valideazaSiAnuleaza(data: any) {
+    return this.post<{ success: boolean; nrCertificat?: number; error?: string }>('/certificate/valideaza', data);
+  }
+
   saveCertificatDb(data: any) {
     return this.post<{ success: boolean; nrCertificat?: number; error?: string }>('/certificate', data);
   }
