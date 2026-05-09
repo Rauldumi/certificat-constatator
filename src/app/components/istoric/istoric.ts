@@ -35,6 +35,7 @@ export class Istoric implements OnInit {
   eroare = '';
   incarcareEditId: number | null = null;
   confirmareAnulareId: number | null = null;
+  confirmareReactivareId: number | null = null;
   preluareInputId: number | null = null;
   preluareDataInput: string = '';
   eroarePreluareId: number | null = null;
@@ -204,6 +205,30 @@ export class Istoric implements OnInit {
 
   anuleazaConfirmare() {
     this.confirmareAnulareId = null;
+    this.cdr.detectChanges();
+  }
+
+  initiazaReactivare(cert: CertificatIstoric) {
+    if (this.userSesiune()?.rol !== 'admin') return;
+    this.confirmareReactivareId = cert.id;
+    this.cdr.detectChanges();
+  }
+
+  confirmaReactivare(cert: CertificatIstoric) {
+    const user = this.userSesiune();
+    if (!user) return;
+    this.api.reactiveazaCertificat(cert.id, user.email).then(result => {
+      if (result.success) {
+        cert.status = 'activ';
+        cert.data_anulare = null;
+        this.confirmareReactivareId = null;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  anuleazaReactivare() {
+    this.confirmareReactivareId = null;
     this.cdr.detectChanges();
   }
 

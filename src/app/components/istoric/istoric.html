@@ -138,6 +138,28 @@
                       </button>
                     }
                   }
+                  @if (userSesiune()?.rol === 'admin' && cert.status === 'anulat') {
+                    <div class="reactiveaza-wrapper">
+                      @if (confirmareReactivareId === cert.id) {
+                        <div class="reactiveaza-popover">
+                          <span class="popover-text">Reactivezi?</span>
+                          <button class="btn-confirma-da" (click)="confirmaReactivare(cert)">Da</button>
+                          <button class="btn-confirma-nu" (click)="anuleazaReactivare()">Nu</button>
+                        </div>
+                      }
+                      <button
+                        class="btn-reactiveaza"
+                        title="Re-activează certificatul"
+                        (click)="initiazaReactivare(cert)"
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="23 4 23 10 17 10"/>
+                          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                        </svg>
+                      </button>
+                    </div>
+                  }
                 </div>
               </td>
             </tr>

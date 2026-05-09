@@ -90,6 +90,8 @@ function addEditColumns() {
   const database = getDb();
   try { database.exec(`ALTER TABLE certificate ADD COLUMN editat_de TEXT`); } catch {}
   try { database.exec(`ALTER TABLE certificate ADD COLUMN editat_la DATETIME`); } catch {}
+  try { database.exec(`ALTER TABLE certificate ADD COLUMN reactivat_de TEXT`); } catch {}
+  try { database.exec(`ALTER TABLE certificate ADD COLUMN reactivat_la DATETIME`); } catch {}
 }
 
 
@@ -397,6 +399,17 @@ function anuleazaCertificat(id, nrCertificatAnulat) {
   `).run(nrCertificatAnulat || null, id);
 }
 
+function reactiveazaCertificat(id, reactivatDe) {
+  return getDb().prepare(`
+    UPDATE certificate
+    SET status = 'activ',
+        data_anulare = NULL,
+        reactivat_de = ?,
+        reactivat_la = CURRENT_TIMESTAMP
+    WHERE id = ? AND status = 'anulat'
+  `).run(reactivatDe, id);
+}
+
 function marcheazaPreluat(id, dataPreluare) {
   return getDb().prepare(`
     UPDATE certificate
@@ -507,6 +520,7 @@ module.exports = {
   getCertificatComplet,
   actualizeazaCertificat,
   anuleazaCertificat,
+  reactiveazaCertificat,
   marcheazaPreluat,
   getIstoricPentruUser,
   cautaCertificate,
