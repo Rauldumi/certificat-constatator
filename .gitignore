@@ -43,23 +43,24 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-#Date locale Excel
+# Date sensibile
+data/*.db
+data/*.db-shm
+data/*.db-wal
 data/*.xlsx
+data/*.xls
+data/~$*
+data/*.txt
+logo.png
+
+# Date sensibile - utilizatori și parole
+core/users.json
 
 # Documente Word și text
 *.doc
 *.docx
 *.txt
 
-# SQLite
-data/*.db
-data/*.db-shm
-data/*.db-wal
-
-# Date sensibile - utilizatori și parole
-core/users.json
-
 # Fișiere de lucru
 data/Print/
-logo.png
 electron-to-express-map.md
