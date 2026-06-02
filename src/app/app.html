@@ -24,6 +24,15 @@
       >
         Istoric
       </button>
+      @if (sesiune.rol === 'admin') {
+        <button
+          class="nav-btn"
+          [class.nav-activ]="vistaActuala === 'jurnal'"
+          (click)="navigheazaLaJurnal()"
+        >
+          Jurnal
+        </button>
+      }
     </nav>
     <div class="app-header-right">
       <div class="app-header-user">
@@ -46,5 +55,7 @@
     />
   } @else if (vistaActuala === 'istoric') {
     <app-istoric [userSesiune]="sesiune" />
+  } @else if (vistaActuala === 'jurnal') {
+    <app-jurnal [userSesiune]="sesiune" />
   }
 }

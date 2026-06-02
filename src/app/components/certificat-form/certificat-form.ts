@@ -52,7 +52,7 @@ export class CertificatForm implements OnInit {
       this.activitati.clear();
       for (const act of editData.activitati ?? []) {
         const row = this.newActivitate();
-        row.patchValue({ denumireActivitate: act.denumire, codCaen: act.cod_caen, adresa: '' });
+        row.patchValue({ denumireActivitate: act.denumire, codCaen: act.cod_caen, adresa: act.adresa ?? '' });
         this.activitati.push(row);
       }
       if (this.activitati.length === 0) this.adaugaActivitate();
@@ -216,10 +216,12 @@ export class CertificatForm implements OnInit {
           continut:       date.textInceput,
           inspector_nume: date.inspectorIntocmit,
           editat_de:      this.userSesiune()?.user || '',
+          editat_de_nume: this.userSesiune()?.nume || '',
           activitati: this.activitati.controls.map((row, i) => ({
             nrCrt:    i + 1,
             denumire: row.get('denumireActivitate')?.value || '',
             codCaen:  row.get('codCaen')?.value || '',
+            adresa:   row.get('adresa')?.value || '',
           })),
         })
         .then((result) => {
@@ -275,6 +277,7 @@ export class CertificatForm implements OnInit {
             nrCrt: i + 1,
             denumire: row.get('denumireActivitate')?.value || '',
             codCaen: row.get('codCaen')?.value || '',
+            adresa: row.get('adresa')?.value || '',
           })),
         });
       })
@@ -338,6 +341,7 @@ export class CertificatForm implements OnInit {
           nrCrt:    i + 1,
           denumire: row.get('denumireActivitate')?.value || '',
           codCaen:  row.get('codCaen')?.value || '',
+          adresa:   row.get('adresa')?.value || '',
         })),
         numeInspector: this.userSesiune()?.nume || '',
         semnatar:      date.semnatar,

@@ -14,7 +14,7 @@ export interface CertificatComplet {
   status: string;
   editat_de: string | null;
   editat_la: string | null;
-  activitati: { id: number; nr_crt: number; denumire: string; cod_caen: string }[];
+  activitati: { id: number; nr_crt: number; denumire: string; cod_caen: string; adresa: string | null }[];
 }
 
 @Injectable({ providedIn: 'root' })

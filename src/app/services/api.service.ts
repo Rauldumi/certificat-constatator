@@ -88,6 +88,14 @@ export class ApiService {
     return this.get<any[]>(`/certificate/search?q=${encodeURIComponent(termen)}`);
   }
 
+  getJurnal() {
+    return this.get<any[]>('/jurnal');
+  }
+
+  cautaJurnal(termen: string) {
+    return this.get<any[]>(`/jurnal/search?q=${encodeURIComponent(termen)}`);
+  }
+
   getCertificatById(id: number) {
     return this.get<any>(`/certificate/${id}`);
   }
@@ -96,17 +104,17 @@ export class ApiService {
     return this.put<{ success: boolean; error?: string }>(`/certificate/${id}`, data);
   }
 
-  anuleazaCertificat(id: number, username: string, nrCertificatAnulat?: string) {
+  anuleazaCertificat(id: number, username: string, userNume: string, nrCertificatAnulat?: string) {
     return this.patch<{ success: boolean; error?: string }>(
       `/certificate/${id}/anuleaza`,
-      { username, nrCertificatAnulat }
+      { username, user_nume: userNume, nrCertificatAnulat }
     );
   }
 
-  marcheazaPreluat(id: number, dataPreluare: string) {
+  marcheazaPreluat(id: number, dataPreluare: string, userNume: string) {
     return this.patch<{ success: boolean; data_preluare?: string; error?: string }>(
       `/certificate/${id}/preluat`,
-      { dataPreluare }
+      { dataPreluare, user_nume: userNume }
     );
   }
 

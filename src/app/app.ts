@@ -5,13 +5,14 @@ import { CaenItem } from './models/caen-item';
 import { Login } from './components/login/login';
 import { UserSession } from './components/login/login';
 import { Istoric } from './components/istoric/istoric';
+import { Jurnal } from './components/jurnal/jurnal';
 import { ApiService } from './services/api.service';
 import { SesiuneOcupata } from './components/sesiune-ocupata/sesiune-ocupata';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CertificatForm, Login, Istoric, SesiuneOcupata],
+  imports: [CertificatForm, Login, Istoric, Jurnal, SesiuneOcupata],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -23,7 +24,7 @@ export class App implements OnInit {
   caenList: CaenItem[] = [];
   sesiune: UserSession | null = null;
   sesiuneOcupataDE: string | null = null;
-  vistaActuala: 'form' | 'istoric' = 'form';
+  vistaActuala: 'form' | 'istoric' | 'jurnal' = 'form';
   private heartbeatInterval: ReturnType<typeof setInterval> | null = null;
 
   constructor(
@@ -33,8 +34,14 @@ export class App implements OnInit {
   ) {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        this.vistaActuala =
-          event.urlAfterRedirects === '/istoric' ? 'istoric' : 'form';
+        const url = event.urlAfterRedirects;
+        if (url === '/istoric') {
+          this.vistaActuala = 'istoric';
+        } else if (url === '/jurnal') {
+          this.vistaActuala = 'jurnal';
+        } else {
+          this.vistaActuala = 'form';
+        }
         this.cdr.detectChanges();
       }
     });
@@ -79,6 +86,10 @@ export class App implements OnInit {
 
   navigheazaLaIstoric() {
     this.router.navigate(['/istoric']);
+  }
+
+  navigheazaLaJurnal() {
+    this.router.navigate(['/jurnal']);
   }
 
   navigheazaLaForm() {

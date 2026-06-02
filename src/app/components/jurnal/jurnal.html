@@ -1,0 +1,113 @@
+<div class="istoric-wrap">
+
+  <div class="istoric-topbar">
+    <button class="btn-inapoi" (click)="inapoi()">← Înapoi</button>
+    <h1 class="istoric-titlu">Jurnal Activitate</h1>
+  </div>
+
+  <div class="cautare-row">
+    <input
+      type="text"
+      class="cautare-input"
+      placeholder="Caută după nr. certificat, CIF, denumire firmă sau utilizator…"
+      [(ngModel)]="cautareText"
+      (ngModelChange)="onCautare()"
+    />
+    <button class="btn-filtre" (click)="deschideFiltreModal()"
+            [class.btn-filtre-activ]="areFiltrePuse">
+      ⚙ Filtre {{ areFiltrePuse ? '●' : '' }}
+    </button>
+  </div>
+
+  @if (incarcare) {
+    <div class="stare-mesaj">Se încarcă datele…</div>
+  } @else if (eroare) {
+    <div class="stare-mesaj eroare">Eroare: {{ eroare }}</div>
+  } @else if (inregistrari.length === 0) {
+    <div class="stare-mesaj">Nu există înregistrări în jurnal.</div>
+  } @else {
+    <div class="tabel-scroll">
+      <table class="tabel-istoric">
+        <thead>
+          <tr>
+            <th>Data / Ora</th>
+            <th>Acțiune</th>
+            <th>Nr. Certificat</th>
+            <th>CIF</th>
+            <th>Denumire Firmă</th>
+            <th>Utilizator</th>
+            <th>Detalii</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of jurnalFiltrat; track item.id) {
+            <tr>
+              <td class="col-data col-centrat">{{ formateazaData(item.created_at) }}</td>
+              <td class="col-centrat">
+                <span class="badge-actiune" [ngClass]="clasaActiune(item.actiune)">
+                  {{ item.actiune }}
+                </span>
+              </td>
+              <td class="col-centrat">{{ item.nr_certificat }}</td>
+              <td class="col-mono">{{ item.cif }}</td>
+              <td>{{ item.denumire_firma }}</td>
+              <td>{{ item.user_nume }}</td>
+              <td class="col-detalii">{{ item.detalii }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="total-randuri">{{ jurnalFiltrat.length }} înregistrări</div>
+  }
+
+  @if (showFiltreModal) {
+    <div class="filtre-overlay" (click)="showFiltreModal = false">
+      <div class="filtre-modal" (click)="$event.stopPropagation()">
+
+        <div class="filtre-header">
+          <h3 class="filtre-titlu">Filtre</h3>
+          <button class="filtre-close" (click)="showFiltreModal = false">✕</button>
+        </div>
+
+        <div class="filtre-sectiune">
+          <p class="filtre-sectiune-titlu">Acțiune</p>
+          <div class="chips-grup chips-grup-wrap">
+            <button class="chip" [class.chip-activ]="filtruActiuneTemp === ''"
+                    (click)="filtruActiuneTemp = ''">Toate</button>
+            <button class="chip chip-activ-verde" [class.chip-activ]="filtruActiuneTemp === 'Creat'"
+                    (click)="filtruActiuneTemp = 'Creat'">Creat</button>
+            <button class="chip chip-activ-albastru" [class.chip-activ]="filtruActiuneTemp === 'Editat'"
+                    (click)="filtruActiuneTemp = 'Editat'">Editat</button>
+            <button class="chip chip-activ-rosu" [class.chip-activ]="filtruActiuneTemp === 'Anulat'"
+                    (click)="filtruActiuneTemp = 'Anulat'">Anulat</button>
+            <button class="chip chip-activ-gri" [class.chip-activ]="filtruActiuneTemp === 'Preluat'"
+                    (click)="filtruActiuneTemp = 'Preluat'">Preluat</button>
+          </div>
+        </div>
+
+        <div class="filtre-sectiune">
+          <p class="filtre-sectiune-titlu">Utilizator</p>
+          <div class="chips-grup chips-grup-wrap">
+            <button class="chip" [class.chip-activ]="filtruUserTemp === ''"
+                    (click)="filtruUserTemp = ''">Toți</button>
+            @for (inspector of inspectori; track inspector) {
+              <button class="chip chip-activ-albastru"
+                      [class.chip-activ]="filtruUserTemp === inspector"
+                      (click)="filtruUserTemp = inspector">
+                {{ inspector }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="filtre-actiuni">
+          <button class="btn-resetare" (click)="reseteazaFiltre()">Resetează</button>
+          <button class="btn-salveaza" (click)="salveazaFiltre()">Aplică filtrele</button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>

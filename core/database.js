@@ -72,6 +72,7 @@ function initSchema() {
       nr_crt        INTEGER,
       denumire      TEXT,
       cod_caen      TEXT,
+      adresa        TEXT,
       FOREIGN KEY (certificat_id) REFERENCES certificate(id)
     );
 
@@ -81,6 +82,20 @@ function initSchema() {
       randuri    INTEGER,
       importat_la DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    CREATE TABLE IF NOT EXISTS jurnal (
+      id             INTEGER PRIMARY KEY AUTOINCREMENT,
+      actiune        TEXT NOT NULL,
+      certificat_id  INTEGER,
+      nr_certificat  INTEGER,
+      cif            TEXT,
+      denumire_firma TEXT,
+      user_nume      TEXT,
+      detalii        TEXT,
+      created_at     DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_jurnal_actiune ON jurnal(actiune);
+    CREATE INDEX IF NOT EXISTS idx_jurnal_nr ON jurnal(nr_certificat);
   `);
 
   addEditColumns();
@@ -92,6 +107,7 @@ function addEditColumns() {
   try { database.exec(`ALTER TABLE certificate ADD COLUMN editat_la DATETIME`); } catch {}
   try { database.exec(`ALTER TABLE certificate ADD COLUMN reactivat_de TEXT`); } catch {}
   try { database.exec(`ALTER TABLE certificate ADD COLUMN reactivat_la DATETIME`); } catch {}
+  try { database.exec(`ALTER TABLE activitati ADD COLUMN adresa TEXT`); } catch {}
 }
 
 
@@ -307,8 +323,8 @@ function salveazaCertificat(data) {
   `);
 
   const insertActivitate = database.prepare(`
-    INSERT INTO activitati (certificat_id, nr_crt, denumire, cod_caen)
-    VALUES (@certificat_id, @nr_crt, @denumire, @cod_caen)
+    INSERT INTO activitati (certificat_id, nr_crt, denumire, cod_caen, adresa)
+    VALUES (@certificat_id, @nr_crt, @denumire, @cod_caen, @adresa)
   `);
 
   const tranzactie = database.transaction(() => {
@@ -322,6 +338,7 @@ function salveazaCertificat(data) {
           nr_crt:        act.nrCrt,
           denumire:      act.denumire,
           cod_caen:      act.codCaen,
+          adresa:        act.adresa ?? null,
         });
       }
     }
@@ -339,7 +356,7 @@ function getCertificatComplet(id) {
   if (!cert) return null;
 
   const activitati = getDb().prepare(
-    `SELECT id, nr_crt, denumire, cod_caen FROM activitati WHERE certificat_id = ? ORDER BY nr_crt`
+    `SELECT id, nr_crt, denumire, cod_caen, adresa FROM activitati WHERE certificat_id = ? ORDER BY nr_crt`
   ).all(id);
 
   return { ...cert, activitati };
@@ -365,8 +382,8 @@ function actualizeazaCertificat(id, data) {
   );
 
   const insertActivitate = database.prepare(`
-    INSERT INTO activitati (certificat_id, nr_crt, denumire, cod_caen)
-    VALUES (@certificat_id, @nr_crt, @denumire, @cod_caen)
+    INSERT INTO activitati (certificat_id, nr_crt, denumire, cod_caen, adresa)
+    VALUES (@certificat_id, @nr_crt, @denumire, @cod_caen, @adresa)
   `);
 
   const tranzactie = database.transaction(() => {
@@ -389,6 +406,7 @@ function actualizeazaCertificat(id, data) {
           nr_crt:        act.nrCrt,
           denumire:      act.denumire,
           cod_caen:      act.codCaen,
+          adresa:        act.adresa ?? null,
         });
       }
     }
@@ -504,6 +522,56 @@ function salveazaAdresaCustom(adresa) {
   } catch {}
 }
 
+function adaugaInJurnal(data) {
+  return getDb().prepare(`
+    INSERT INTO jurnal (actiune, certificat_id, nr_certificat, cif, denumire_firma, user_nume, detalii)
+    VALUES (@actiune, @certificat_id, @nr_certificat, @cif, @denumire_firma, @user_nume, @detalii)
+  `).run({
+    actiune:        data.actiune ?? null,
+    certificat_id:  data.certificat_id ?? null,
+    nr_certificat:  data.nr_certificat ?? null,
+    cif:            data.cif ?? null,
+    denumire_firma: data.denumire_firma ?? null,
+    user_nume:      data.user_nume ?? null,
+    detalii:        data.detalii ?? null,
+  });
+}
+
+function getJurnal() {
+  return getDb().prepare(
+    `SELECT * FROM jurnal ORDER BY created_at DESC, id DESC LIMIT 1000`
+  ).all();
+}
+
+function cautaJurnal(termen) {
+  const n = normalizeazaText(termen);
+  return getDb().prepare(`
+    SELECT * FROM jurnal
+    WHERE LOWER(
+      REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+      REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+        denumire_firma,
+        'ă','a'),'Ă','a'),'â','a'),'Â','a'),
+        'î','i'),'Î','i'),'ș','s'),'Ș','s'),
+        'ț','t'),'Ț','t'),'ş','s'),'ţ','t')
+    ) LIKE ?
+    OR LOWER(denumire_firma) LIKE ?
+    OR LOWER(
+      REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+      REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+        user_nume,
+        'ă','a'),'Ă','a'),'â','a'),'Â','a'),
+        'î','i'),'Î','i'),'ș','s'),'Ș','s'),
+        'ț','t'),'Ț','t'),'ş','s'),'ţ','t')
+    ) LIKE ?
+    OR LOWER(user_nume) LIKE ?
+    OR cif LIKE ?
+    OR CAST(nr_certificat AS TEXT) LIKE ?
+    ORDER BY created_at DESC, id DESC
+    LIMIT 1000
+  `).all(`%${n}%`, `%${termen.toLowerCase()}%`, `%${n}%`, `%${termen.toLowerCase()}%`, `%${termen}%`, `%${termen}%`);
+}
+
 module.exports = {
   initSchema,
   importAngajatori,
@@ -525,4 +593,7 @@ module.exports = {
   cautaAdrese,
   salveazaAdresaCustom,
   resetDataPreluare,
+  adaugaInJurnal,
+  getJurnal,
+  cautaJurnal,
 };

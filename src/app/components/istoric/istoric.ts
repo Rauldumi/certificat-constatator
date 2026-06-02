@@ -158,7 +158,8 @@ export class Istoric implements OnInit {
   }
 
   confirmaPreluare(cert: CertificatIstoric) {
-    this.api.marcheazaPreluat(cert.id, this.preluareDataInput).then(result => {
+    const user = this.userSesiune();
+    this.api.marcheazaPreluat(cert.id, this.preluareDataInput, user?.nume ?? '').then(result => {
       if (result.success) {
         cert.data_preluare = this.preluareDataInput;
         this.preluareInputId = null;
@@ -193,7 +194,7 @@ export class Istoric implements OnInit {
   confirmaAnulare(cert: CertificatIstoric) {
     const user = this.userSesiune();
     if (!user) return;
-    this.api.anuleazaCertificat(cert.id, user.user).then(result => {
+    this.api.anuleazaCertificat(cert.id, user.user, user.nume).then(result => {
       if (result.success) {
         this.confirmareAnulareId = null;
         this.incarcaIstoric();

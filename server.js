@@ -9,7 +9,6 @@ const db = require('./core/database');
 const app = express();
 
 let sesiuneActiva = null;
-// { username, nume, loginAt, lastPing }
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
@@ -169,6 +168,21 @@ app.get('/api/certificate/search', (req, res) => {
 app.post('/api/certificate', (req, res) => {
   try {
     const nrCertificat = db.salveazaCertificat(req.body);
+
+    try {
+      db.adaugaInJurnal({
+        actiune: 'Creat',
+        certificat_id: null,
+        nr_certificat: nrCertificat,
+        cif: req.body.cif,
+        denumire_firma: req.body.denumire_firma,
+        user_nume: req.body.inspector_nume,
+        detalii: null,
+      });
+    } catch (jErr) {
+      console.error('[Jurnal] Eroare la logare creare:', jErr.message);
+    }
+
     res.json({ success: true, nrCertificat });
   } catch (error) {
     res.json({ success: false, error: error.message });
@@ -213,6 +227,13 @@ app.post('/api/certificate/valideaza', async (req, res) => {
       serie, inspector_username, inspector_nome, activitati, numeInspector, semnatar,
     } = req.body;
 
+    let certificateAnulateAuto = [];
+    try {
+      certificateAnulateAuto = db.getCertificateActivePentruCIF(cif) || [];
+    } catch (jErr) {
+      console.error('[Jurnal] Eroare la citirea certificatelor active:', jErr.message);
+    }
+
     db.anuleazaCertificateActivePentruCIF(cif);
 
     const nrSalvat = db.salveazaCertificat({
@@ -226,6 +247,36 @@ app.post('/api/certificate/valideaza', async (req, res) => {
       inspector_nume:     inspector_nome,
       activitati,
     });
+
+    try {
+      db.adaugaInJurnal({
+        actiune: 'Creat',
+        certificat_id: null,
+        nr_certificat: nrSalvat,
+        cif,
+        denumire_firma: denumireAngajator,
+        user_nume: inspector_nome,
+        detalii: null,
+      });
+    } catch (jErr) {
+      console.error('[Jurnal] Eroare la logare creare (valideaza):', jErr.message);
+    }
+
+    for (const certAnulat of certificateAnulateAuto) {
+      try {
+        db.adaugaInJurnal({
+          actiune: 'Anulat automat',
+          certificat_id: null,
+          nr_certificat: certAnulat.nr_certificat,
+          cif,
+          denumire_firma: certAnulat.denumire_firma,
+          user_nume: inspector_nome,
+          detalii: 'Anulat automat la validarea certificatului nr. ' + nrSalvat,
+        });
+      } catch (jErr) {
+        console.error('[Jurnal] Eroare la logare anulare automata:', jErr.message);
+      }
+    }
 
     const filePath = path.join(__dirname, 'data', 'Certificate_Autorizatii_Finalizat.xlsx');
     const workbook = new ExcelJS.Workbook();
@@ -297,6 +348,22 @@ app.post('/api/istoric', (req, res) => {
   }
 });
 
+app.get('/api/jurnal', (_req, res) => {
+  try {
+    res.json(db.getJurnal());
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/jurnal/search', (req, res) => {
+  try {
+    res.json(db.cautaJurnal(req.query.q || ''));
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 app.post('/api/print-content', (req, res) => {
   const { htmlContent } = req.body;
   if (!htmlContent) {
@@ -316,7 +383,6 @@ app.post('/api/print-content', (req, res) => {
 });
 
 
-// ─── Certificat complet (trebuie DUPĂ rutele specifice pentru a nu le umbri) ──
 
 app.get('/api/certificate/:id', (req, res) => {
   try {
@@ -343,6 +409,13 @@ app.put('/api/certificate/:id', async (req, res) => {
         return res.json({ success: false, error: `EBUSY: resource busy or locked, open '${filePath}'` });
       }
     }
+    let certVechi = null;
+    try {
+      certVechi = db.getCertificatComplet(id);
+    } catch (jErr) {
+      console.error('[Jurnal] Eroare la citirea certificatului vechi:', jErr.message);
+    }
+
     db.actualizeazaCertificat(id, req.body);
     const cert = db.getCertificatComplet(id);
     if (cert && cert.nr_certificat) {
@@ -362,6 +435,75 @@ app.put('/api/certificate/:id', async (req, res) => {
         console.error('[Excel] Eroare la actualizare Excel:', excelErr.message);
       }
     }
+
+    try {
+      if (cert) {
+        const schimbari = [];
+        if (certVechi) {
+          if (certVechi.cif !== cert.cif) {
+            schimbari.push(`CIF: ${certVechi.cif} → ${cert.cif}`);
+          }
+          if (certVechi.denumire_firma !== cert.denumire_firma) {
+            schimbari.push(`Denumire: ${certVechi.denumire_firma} → ${cert.denumire_firma}`);
+          }
+          if (certVechi.tip_document !== cert.tip_document) {
+            schimbari.push(`Tip document: ${certVechi.tip_document} → ${cert.tip_document}`);
+          }
+          if (certVechi.continut !== cert.continut) {
+            schimbari.push('Conținut modificat');
+          }
+
+          // Comparare activitate cu activitate (vechi din SQLite vs nou din req.body).
+          // SQLite (getCertificatComplet): denumire, cod_caen (fără adresa).
+          // req.body (formular): denumire, codCaen (fără adresa în fluxul curent).
+          const norm = (v) => (v === null || v === undefined) ? '' : String(v).trim();
+          const actVechi = Array.isArray(certVechi.activitati) ? certVechi.activitati : [];
+          const actNoi = Array.isArray(req.body.activitati) ? req.body.activitati : [];
+          const maxLen = Math.max(actVechi.length, actNoi.length);
+
+          for (let i = 0; i < maxLen; i++) {
+            const av = actVechi[i];
+            const an = actNoi[i];
+
+            if (av && an) {
+              const denV = norm(av.denumire);
+              const denN = norm(an.denumire ?? an.denumireActivitate);
+              if (denV !== denN) {
+                schimbari.push(`Activitate ${i + 1} denumire: ${denV} → ${denN}`);
+              }
+
+              const codV = norm(av.cod_caen);
+              const codN = norm(an.codCaen ?? an.cod_caen);
+              if (codV !== codN) {
+                schimbari.push(`Activitate ${i + 1} cod CAEN: ${codV} → ${codN}`);
+              }
+
+              const adrV = norm(av.adresa);
+              const adrN = norm(an.adresa);
+              if (adrV !== adrN) {
+                schimbari.push(`Activitate ${i + 1} adresă: ${adrV} → ${adrN}`);
+              }
+            } else if (an && !av) {
+              schimbari.push(`Activitate ${i + 1} adăugată`);
+            } else if (av && !an) {
+              schimbari.push(`Activitate ${i + 1} ștearsă`);
+            }
+          }
+        }
+        db.adaugaInJurnal({
+          actiune: 'Editat',
+          certificat_id: id,
+          nr_certificat: cert.nr_certificat,
+          cif: cert.cif,
+          denumire_firma: cert.denumire_firma,
+          user_nume: req.body.editat_de_nume,
+          detalii: schimbari.length ? schimbari.join('; ') : null,
+        });
+      }
+    } catch (jErr) {
+      console.error('[Jurnal] Eroare la logare editare:', jErr.message);
+    }
+
     res.json({ success: true });
   } catch (error) {
     res.json({ success: false, error: error.message });
@@ -400,6 +542,22 @@ app.patch('/api/certificate/:id/anuleaza', async (req, res) => {
       } catch (excelErr) {
         console.error('[Excel] Eroare la anulare Excel:', excelErr.message);
       }
+    }
+
+    try {
+      if (cert) {
+        db.adaugaInJurnal({
+          actiune: 'Anulat',
+          certificat_id: id,
+          nr_certificat: cert.nr_certificat,
+          cif: cert.cif,
+          denumire_firma: cert.denumire_firma,
+          user_nume: req.body.user_nume,
+          detalii: null,
+        });
+      }
+    } catch (jErr) {
+      console.error('[Jurnal] Eroare la logare anulare:', jErr.message);
     }
 
     res.json({ success: true });
@@ -446,13 +604,27 @@ app.patch('/api/certificate/:id/preluat', async (req, res) => {
       }
     }
 
+    try {
+      if (cert) {
+        db.adaugaInJurnal({
+          actiune: 'Preluat',
+          certificat_id: id,
+          nr_certificat: cert.nr_certificat,
+          cif: cert.cif,
+          denumire_firma: cert.denumire_firma,
+          user_nume: req.body.user_nume,
+          detalii: 'Data preluării: ' + dataPreluare,
+        });
+      }
+    } catch (jErr) {
+      console.error('[Jurnal] Eroare la logare preluare:', jErr.message);
+    }
+
     res.json({ success: true, data_preluare: dataPreluare });
   } catch (error) {
     res.json({ success: false, error: error.message });
   }
 });
-
-// ─── Sesiune globală exclusivă ────────────────────────────────────────────────
 
 app.post('/api/session/acquire', (req, res) => {
   const { username, nume } = req.body;
@@ -481,8 +653,6 @@ app.post('/api/session/release', (req, res) => {
   }
   res.json({ success: false });
 });
-
-// ─── Angular SPA fallback ─────────────────────────────────────────────────────
 
 app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
