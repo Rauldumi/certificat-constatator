@@ -96,7 +96,7 @@ export class Istoric implements OnInit {
     this.eroare = '';
 
     this.api
-      .getIstoric(user.email, user.rol === 'admin')
+      .getIstoric(user.user, user.rol === 'admin')
       .then((rezultat: CertificatIstoric[]) => {
         this.certificate = Array.isArray(rezultat) ? rezultat : [];
         this.incarcare = false;
@@ -194,7 +194,7 @@ export class Istoric implements OnInit {
   confirmaAnulare(cert: CertificatIstoric) {
     const user = this.userSesiune();
     if (!user) return;
-    this.api.anuleazaCertificat(cert.id, user.email).then(result => {
+    this.api.anuleazaCertificat(cert.id, user.user).then(result => {
       if (result.success) {
         this.confirmareAnulareId = null;
         this.incarcaIstoric();
@@ -217,7 +217,7 @@ export class Istoric implements OnInit {
   confirmaReactivare(cert: CertificatIstoric) {
     const user = this.userSesiune();
     if (!user) return;
-    this.api.reactiveazaCertificat(cert.id, user.email).then(result => {
+    this.api.reactiveazaCertificat(cert.id, user.user).then(result => {
       if (result.success) {
         cert.status = 'activ';
         cert.data_anulare = null;

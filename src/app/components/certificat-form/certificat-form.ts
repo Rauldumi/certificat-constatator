@@ -215,7 +215,7 @@ export class CertificatForm implements OnInit {
           tip_document:   date.tipDocument,
           continut:       date.textInceput,
           inspector_nume: date.inspectorIntocmit,
-          editat_de:      this.userSesiune()?.email || '',
+          editat_de:      this.userSesiune()?.user || '',
           activitati: this.activitati.controls.map((row, i) => ({
             nrCrt:    i + 1,
             denumire: row.get('denumireActivitate')?.value || '',
@@ -269,7 +269,7 @@ export class CertificatForm implements OnInit {
           denumire_firma: date.denumireAngajator,
           tip_document: date.tipDocument,
           continut: date.textInceput,
-          inspector_username: this.userSesiune()?.email || '',
+          inspector_username: this.userSesiune()?.user || '',
           inspector_nume: this.userSesiune()?.nume || '',
           activitati: this.activitati.controls.map((row, i) => ({
             nrCrt: i + 1,
@@ -332,7 +332,7 @@ export class CertificatForm implements OnInit {
         tipDocument:       date.tipDocument,
         continut:          date.textInceput,
         serie:             (date.nrSerie ?? '').toString(),
-        inspector_username: this.userSesiune()?.email || '',
+        inspector_username: this.userSesiune()?.user || '',
         inspector_nome:    this.userSesiune()?.nume || '',
         activitati: this.activitati.controls.map((row, i) => ({
           nrCrt:    i + 1,

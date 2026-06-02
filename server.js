@@ -53,18 +53,29 @@ app.get('/api/caen', async (_req, res) => {
 });
 
 
+function normalizeazaUser(str) {
+  if (!str) return '';
+  return str
+    .toLowerCase()
+    .replace(/ă/g, 'a').replace(/â/g, 'a').replace(/î/g, 'i')
+    .replace(/ș/g, 's').replace(/ş/g, 's')
+    .replace(/ț/g, 't').replace(/ţ/g, 't')
+    .trim();
+}
+
 app.post('/api/auth/login', (req, res) => {
   try {
-    const { email, parola } = req.body;
+    const { user, parola } = req.body;
     const usersPath = path.join(__dirname, 'core', 'users.json');
     const users = JSON.parse(fs.readFileSync(usersPath, 'utf-8'));
-    const user = users.find(
-      u => u.email.toLowerCase() === email.toLowerCase() && u.parola === parola
+    const found = users.find(u =>
+      normalizeazaUser(u.user) === normalizeazaUser(user) &&
+      u.parola === parola
     );
-    if (user) {
-      res.json({ success: true, data: { email: user.email, nume: user.nume, rol: user.rol } });
+    if (found) {
+      res.json({ success: true, data: { user: found.user, nume: found.nume, rol: found.rol } });
     } else {
-      res.json({ success: false, error: 'Email sau parolă incorectă' });
+      res.json({ success: false, error: 'Utilizator sau parolă incorectă' });
     }
   } catch (error) {
     res.json({ success: false, error: error.message });
@@ -365,7 +376,7 @@ app.patch('/api/certificate/:id/anuleaza', async (req, res) => {
     const { username, nrCertificatAnulat } = req.body;
     const usersPath = path.join(__dirname, 'core', 'users.json');
     const users = JSON.parse(fs.readFileSync(usersPath, 'utf-8'));
-    const user = users.find(u => u.email.toLowerCase() === (username || '').toLowerCase());
+    const user = users.find(u => u.user === username);
     if (!user || user.rol !== 'admin') {
       return res.status(403).json({ success: false, error: 'Acces interzis' });
     }
@@ -405,7 +416,7 @@ app.patch('/api/certificate/:id/reactiveaza', async (req, res) => {
     const { username } = req.body;
     const usersPath = path.join(__dirname, 'core', 'users.json');
     const users = JSON.parse(fs.readFileSync(usersPath, 'utf-8'));
-    const user = users.find(u => u.email.toLowerCase() === (username || '').toLowerCase());
+    const user = users.find(u => u.user === username);
     if (!user || user.rol !== 'admin') {
       return res.status(403).json({ success: false, error: 'Acces interzis' });
     }

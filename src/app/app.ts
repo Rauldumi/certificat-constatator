@@ -42,7 +42,7 @@ export class App implements OnInit {
 
   onLoginSuccess(user: UserSession) {
     this.sesiune = user;
-    this.api.acquireSession(user.email, user.nume).then(result => {
+    this.api.acquireSession(user.user, user.nume).then(result => {
       if (!result.success) {
         this.sesiune = null;
         this.sesiuneOcupataDE = result.ocupatDe ?? null;
@@ -63,13 +63,13 @@ export class App implements OnInit {
   startHeartbeat() {
     this.heartbeatInterval = setInterval(() => {
       if (this.sesiune) {
-        this.api.pingSession(this.sesiune.email);
+        this.api.pingSession(this.sesiune.user);
       }
     }, 30000);
   }
 
   logout() {
-    if (this.sesiune) { this.api.releaseSession(this.sesiune.email); }
+    if (this.sesiune) { this.api.releaseSession(this.sesiune.user); }
     if (this.heartbeatInterval) { clearInterval(this.heartbeatInterval); this.heartbeatInterval = null; }
     this.sesiune = null;
     this.vistaActuala = 'form';

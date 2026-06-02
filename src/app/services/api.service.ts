@@ -46,8 +46,8 @@ export class ApiService {
     return this.get<{ success: boolean; lastNumber: number; nextNumber: number; error?: string }>('/certificate/next-number');
   }
 
-  login(email: string, parola: string) {
-    return this.post<{ success: boolean; data?: any; error?: string }>('/auth/login', { email, parola });
+  login(user: string, parola: string) {
+    return this.post<{ success: boolean; data?: any; error?: string }>('/auth/login', { user, parola });
   }
 
   cautaAngajatoriByCIF(termen: string) {
