@@ -103,13 +103,6 @@ export class ApiService {
     );
   }
 
-  reactiveazaCertificat(id: number, username: string) {
-    return this.patch<{ success: boolean; error?: string }>(
-      `/certificate/${id}/reactiveaza`,
-      { username }
-    );
-  }
-
   marcheazaPreluat(id: number, dataPreluare: string) {
     return this.patch<{ success: boolean; data_preluare?: string; error?: string }>(
       `/certificate/${id}/preluat`,

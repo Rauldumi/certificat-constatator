@@ -408,46 +408,6 @@ app.patch('/api/certificate/:id/anuleaza', async (req, res) => {
   }
 });
 
-app.patch('/api/certificate/:id/reactiveaza', async (req, res) => {
-  try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id)) return res.status(400).json({ error: 'ID invalid' });
-
-    const { username } = req.body;
-    const usersPath = path.join(__dirname, 'core', 'users.json');
-    const users = JSON.parse(fs.readFileSync(usersPath, 'utf-8'));
-    const user = users.find(u => u.user === username);
-    if (!user || user.rol !== 'admin') {
-      return res.status(403).json({ success: false, error: 'Acces interzis' });
-    }
-
-    db.reactiveazaCertificat(id, username);
-
-    const cert = db.getCertificatComplet(id);
-    if (cert && cert.nr_certificat) {
-      try {
-        const workbook = new ExcelJS.Workbook();
-        const filePath = path.join(__dirname, 'data', 'Certificate_Autorizatii_Finalizat.xlsx');
-        await workbook.xlsx.readFile(filePath);
-        const sheet = workbook.worksheets[0];
-        sheet.eachRow((row) => {
-          const val = row.getCell(4).value;
-          if (val !== null && val !== undefined && Number(val) === cert.nr_certificat) {
-            row.getCell(8).value = 'Activ';
-          }
-        });
-        await workbook.xlsx.writeFile(filePath);
-      } catch (excelErr) {
-        console.error('[Excel] Eroare la reactivare Excel:', excelErr.message);
-      }
-    }
-
-    res.json({ success: true });
-  } catch (error) {
-    res.json({ success: false, error: error.message });
-  }
-});
-
 app.patch('/api/certificate/:id/preluat', async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
