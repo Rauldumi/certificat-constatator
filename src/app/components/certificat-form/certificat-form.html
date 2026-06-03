@@ -153,7 +153,7 @@
         <label>Semnează</label>
         <select formControlName="semnatar">
           @for (s of semnatari; track $index) {
-            <option [value]="s.nume">{{ s.rol }} — {{ s.nume }}</option>
+            <option [value]="s.nume">{{ s.rolReal }} — {{ s.nume }}</option>
           }
         </select>
       </div>
@@ -274,25 +274,40 @@
             <div class="print-semnatura-sectiune">
               <div class="print-semnatar-bloc">
                 <span class="print-semnatar-rol">{{ getSemnatarRol() }}</span>
-                <span class="print-semnatar-nume">{{ formular.getRawValue().semnatar }}</span>
+                <span class="print-semnatar-nume">{{ getSemnatarSelectat().nume }}</span>
+                @if (esteSemnaturaPentru()) {
+                  <span class="print-semnatar-rol">{{ getSemnatarSelectat().rolReal }}</span>
+                }
               </div>
             </div>
           }
 
           @if (activeExemplar === 2) {
             <div class="print-semnatura-sectiune">
-              <div class="print-semnatar-bloc">
-                <span class="print-semnatar-rol">Inspector Șef</span>
-                <span class="print-semnatar-nume">Ion Popescu</span>
-              </div>
-              <div class="print-semnatar-bloc">
-                <span class="print-semnatar-rol">Inspector Șef Adjunct</span>
-                <span class="print-semnatar-nume">Vasile Ionescu</span>
-              </div>
-              <div class="print-semnatar-bloc">
-                <span class="print-semnatar-rol">Inspector de Muncă</span>
-                <span class="print-semnatar-nume">{{ formular.getRawValue().inspectorIntocmit }}</span>
-              </div>
+              @if (esteSemnaturaPentru()) {
+                <!-- Cand semneaza un adjunct "pentru" Popescu: p. Inspector Sef -->
+                <div class="print-semnatar-bloc">
+                  <span class="print-semnatar-rol">p. Inspector Șef</span>
+                  <span class="print-semnatar-nume">{{ getSemnatarSelectat().nume }}</span>
+                  <span class="print-semnatar-rol">{{ getSemnatarSelectat().rolReal }}</span>
+                </div>
+              } @else {
+                <!-- Normal: Popescu + Ionescu -->
+                <div class="print-semnatar-bloc">
+                  <span class="print-semnatar-rol">Inspector Șef</span>
+                  <span class="print-semnatar-nume">Ion Popescu</span>
+                </div>
+                <div class="print-semnatar-bloc">
+                  <span class="print-semnatar-rol">Inspector Șef Adjunct</span>
+                  <span class="print-semnatar-nume">Vasile Ionescu</span>
+                </div>
+              }
+              @if (!userLogatEsteSemnatar()) {
+                <div class="print-semnatar-bloc">
+                  <span class="print-semnatar-rol">Inspector de Muncă</span>
+                  <span class="print-semnatar-nume">{{ formular.getRawValue().inspectorIntocmit }}</span>
+                </div>
+              }
             </div>
           }
 

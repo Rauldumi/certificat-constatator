@@ -78,9 +78,43 @@ export class CertificatForm implements OnInit {
   tipuriDocumente = ['Certificat Constatator', 'Autorizație de Funcționare'];
 
   semnatari = [
-    { rol: 'Inspector Șef', nume: 'Popescu Ion' },
-    { rol: 'Inspector Adjunct Șef', nume: 'Ionescu Vasile' },
-    { rol: 'Inspector Adjunct Șef', nume: 'Cirmaciu Eugen' }
+    { nume: 'Ion Popescu', rolReal: 'Inspector Șef', estePrincipal: true },
+    { nume: 'Vasile Ionescu', rolReal: 'Inspector Șef Adjunct', estePrincipal: false },
+    { nume: 'Georgescu Andrei', rolReal: 'Inspector Șef Adjunct', estePrincipal: false },
+    { nume: 'Moș Ioana Maria', rolReal: 'Șef Serviciu', estePrincipal: false },
+    { nume: 'Marin Cristian', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Stoica Elena', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Dumitru Florin', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Constantin Maria', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Diaconu Radu', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Tudor Ioana', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Stan Carmen', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Barbu Cosmin', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Neagu Adrian', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Matei Laura', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Voicu Bogdan', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Sava Mihai', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Bokor Ildiko', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Butuc Raul Dorin', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Călugar Florin Alexandru', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Ceanea Amalia', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Cosman Eliana', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Farcaș Ioan Florian', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Gross Nina', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Horj Mariana', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Lazăr Aurora', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Mitra Maria Florinela', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Iordache Paul', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Rădulescu Luminița', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Roșia Florina Tincuța', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Spunei Lidia', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Ursădan Cosmina', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Mocan Diana', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Marin Cristina Elena', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Brejea Dorina', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Găinescu Georgeta', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Pop Eniko Gyongyi', rolReal: 'Inspector de Muncă', estePrincipal: false },
+    { nume: 'Tiponuț Adriana', rolReal: 'Inspector de Muncă', estePrincipal: false }
   ];
 
   inspectoriSSM = [
@@ -122,7 +156,7 @@ export class CertificatForm implements OnInit {
       textInceput: [''],
       cif: ['', Validators.required],
       denumireAngajator: ['', Validators.required],
-      semnatar: ['Popescu Ion', Validators.required],
+      semnatar: ['Ion Popescu', Validators.required],
       inspectorIntocmit: ['', Validators.required],
       activitati: this.fb.array([]),
     });
@@ -499,9 +533,28 @@ export class CertificatForm implements OnInit {
     return `Ziua ${zi} luna ${luni[lunaIndex]} anul ${an}`;
   }
 
+  getSemnatarSelectat() {
+    const nume = this.formular.getRawValue().semnatar;
+    return this.semnatari.find(s => s.nume === nume) ?? this.semnatari[0];
+  }
+
+  esteSemnaturaPentru(): boolean {
+    // true dacă semnatarul NU e principalul (Popescu) → format „p. Inspector Șef"
+    return !this.getSemnatarSelectat().estePrincipal;
+  }
+
   getSemnatarRol(): string {
-    const s = this.semnatari.find((x) => x.nume === this.formular.get('semnatar')?.value);
-    return s ? s.rol : '';
+    return this.esteSemnaturaPentru() ? 'p. Inspector Șef' : 'Inspector Șef';
+  }
+
+  userLogatEsteSemnatar(): boolean {
+    const semnatar = this.getSemnatarSelectat().nume;
+    const userLogat = this.formular.getRawValue().inspectorIntocmit;
+    // comparatie insensibila la diacritice si majuscule
+    const norm = (s: string) => (s || '').toLowerCase()
+      .replace(/ă/g,'a').replace(/â/g,'a').replace(/î/g,'i')
+      .replace(/ș/g,'s').replace(/ş/g,'s').replace(/ț/g,'t').replace(/ţ/g,'t').trim();
+    return norm(semnatar) === norm(userLogat);
   }
 
   getPrintHtml(exemplar: 1 | 2): string {
@@ -519,18 +572,30 @@ export class CertificatForm implements OnInit {
       )
       .join('');
 
-    const semnaturaHtml =
-      exemplar === 1
-        ? `
+    const semnatarSel = this.getSemnatarSelectat();
+    const pentru = this.esteSemnaturaPentru();
+
+    let semnaturaHtml: string;
+    if (exemplar === 1) {
+      semnaturaHtml = `
       <div style="margin-top:40px;text-align:center">
         <div style="margin-bottom:32px">
           <p style="margin:2px 0">${this.getSemnatarRol()}</p>
-          <p style="margin:2px 0">${date.semnatar}</p>
+          <p style="margin:2px 0">${semnatarSel.nume}</p>
+          ${pentru ? `<p style="margin:2px 0">${semnatarSel.rolReal}</p>` : ''}
         </div>
       </div>
-    `
+    `;
+    } else {
+      const blocPrincipal = pentru
+        ? `
+        <div style="margin-bottom:32px">
+          <p style="margin:2px 0">p. Inspector Șef</p>
+          <p style="margin:2px 0">${semnatarSel.nume}</p>
+          <p style="margin:2px 0">${semnatarSel.rolReal}</p>
+        </div>
+      `
         : `
-      <div style="margin-top:40px;text-align:center">
         <div style="margin-bottom:32px">
           <p style="margin:2px 0">Inspector Șef</p>
           <p style="margin:2px 0">Ion Popescu</p>
@@ -539,12 +604,22 @@ export class CertificatForm implements OnInit {
           <p style="margin:2px 0">Inspector Șef Adjunct</p>
           <p style="margin:2px 0">Vasile Ionescu</p>
         </div>
+      `;
+      const blocInspector = this.userLogatEsteSemnatar()
+        ? ''
+        : `
         <div style="margin-bottom:32px">
           <p style="margin:2px 0">Inspector de Muncă</p>
           <p style="margin:2px 0">${date.inspectorIntocmit}</p>
         </div>
+      `;
+      semnaturaHtml = `
+      <div style="margin-top:40px;text-align:center">
+        ${blocPrincipal}
+        ${blocInspector}
       </div>
     `;
+    }
 
     return `
       <div style="position:relative">
