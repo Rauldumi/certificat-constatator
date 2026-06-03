@@ -204,7 +204,7 @@ app.get('/api/certificate/excel/:cif', async (req, res) => {
       if (rowNumber === 1) return;
       const cifRow = row.getCell(6).value;
       const stareNormalizata = row.getCell(8).value?.toString().trim().toUpperCase() ?? '';
-      const esteActiv = stareNormalizata !== 'RESPINS';
+      const esteActiv = stareNormalizata !== 'RESPINS' && stareNormalizata !== 'ANULAT';
       if (cifRow && cifRow.toString().trim() === cif.toString().trim() && esteActiv) {
         certificate.push({
           nrInregistrare: row.getCell(4).value,
