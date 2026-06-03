@@ -627,6 +627,10 @@
 }
 
 @media print {
+  @page {
+    margin: 15mm 20mm;
+    size: A4;
+  }
   body > * { display: none !important; }
   .print-overlay { 
     display: block !important;

@@ -285,14 +285,12 @@
           @if (activeExemplar === 2) {
             <div class="print-semnatura-sectiune">
               @if (esteSemnaturaPentru()) {
-                <!-- Cand semneaza un adjunct "pentru" Popescu: p. Inspector Sef -->
                 <div class="print-semnatar-bloc">
                   <span class="print-semnatar-rol">p. Inspector Șef</span>
                   <span class="print-semnatar-nume">{{ getSemnatarSelectat().nume }}</span>
                   <span class="print-semnatar-rol">{{ getSemnatarSelectat().rolReal }}</span>
                 </div>
               } @else {
-                <!-- Normal: Popescu + Ionescu -->
                 <div class="print-semnatar-bloc">
                   <span class="print-semnatar-rol">Inspector Șef</span>
                   <span class="print-semnatar-nume">Ion Popescu</span>

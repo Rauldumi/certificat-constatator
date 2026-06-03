@@ -539,7 +539,6 @@ export class CertificatForm implements OnInit {
   }
 
   esteSemnaturaPentru(): boolean {
-    // true dacă semnatarul NU e principalul (Popescu) → format „p. Inspector Șef"
     return !this.getSemnatarSelectat().estePrincipal;
   }
 
@@ -550,7 +549,6 @@ export class CertificatForm implements OnInit {
   userLogatEsteSemnatar(): boolean {
     const semnatar = this.getSemnatarSelectat().nume;
     const userLogat = this.formular.getRawValue().inspectorIntocmit;
-    // comparatie insensibila la diacritice si majuscule
     const norm = (s: string) => (s || '').toLowerCase()
       .replace(/ă/g,'a').replace(/â/g,'a').replace(/î/g,'i')
       .replace(/ș/g,'s').replace(/ş/g,'s').replace(/ț/g,'t').replace(/ţ/g,'t').trim();
@@ -665,17 +663,33 @@ export class CertificatForm implements OnInit {
     `;
   }
 
+  // Construiește documentul HTML complet pentru tipărire.
+  // <title> nevid evită textul „about:blank" din header-ul browserului,
+  // iar @page setează marginile din cod (header/footer-ul browserului rămâne o setare a browserului).
+  private buildPrintDocument(bodyContent: string): string {
+    return `<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <title>Certificat Constatator</title>
+  <style>
+    @page { margin: 15mm 20mm; size: A4; }
+    body { margin: 0; padding: 0; font-family: 'Times New Roman', Times, serif; font-size: 12pt; color: black; }
+  </style>
+</head>
+<body>${bodyContent}</body>
+</html>`;
+  }
+
   private execPrint(htmlContent: string): Promise<void> {
-    return this.api.printContent(htmlContent).then((result) => {
-      if (result.success) {
-        const w = window.open('', '_blank');
-        if (w) {
-          w.document.write(result.html);
-          w.document.close();
-          w.print();
-        }
-      }
-    });
+    const w = window.open('', '_blank');
+    if (w) {
+      w.document.write(this.buildPrintDocument(htmlContent));
+      w.document.close();
+      w.focus();
+      w.print();
+    }
+    return Promise.resolve();
   }
 
   tiparesteCurent() {
