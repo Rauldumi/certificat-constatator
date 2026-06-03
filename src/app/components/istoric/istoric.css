@@ -625,3 +625,144 @@
 .btn-salveaza:hover {
   background: var(--primary-light);
 }
+
+/* ===== Vizualizare certificat (read-only) ===== */
+
+.print-document {
+  background: white;
+  padding: 40px 50px;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 12pt;
+  color: black;
+  position: relative;
+  min-height: auto;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+
+.print-serie-simplu {
+  position: absolute;
+  top: 20px;
+  right: 40px;
+  font-size: 9pt;
+  text-align: center;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.print-header-oval {
+  text-align: center;
+  margin: 0 auto 20px;
+  width: 80%;
+}
+
+.print-header-text p {
+  margin: 2px 0;
+  font-size: 10pt;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.print-header-text p:last-child {
+  font-weight: normal;
+  font-size: 9pt;
+}
+
+.print-titlu {
+  text-align: center;
+  font-size: 13pt;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin: 20px 0;
+  text-decoration: underline;
+}
+
+.print-text-inceput {
+  text-align: justify;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.print-persoana {
+  text-align: justify;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.print-tabel {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 24px;
+  font-size: 10pt;
+}
+
+.print-tabel th,
+.print-tabel td {
+  border: 1px solid black;
+  padding: 6px 8px;
+  vertical-align: top;
+}
+
+.print-tabel th {
+  background: #e8e8e8;
+  text-align: center;
+  font-weight: bold;
+  font-size: 9pt;
+}
+
+.print-th-nr { width: 45px; }
+.print-th-caen { width: 55px; }
+.print-td-center { text-align: center; }
+
+.print-data-eliberarii {
+  position: static;
+  bottom: 40px;
+  left: 50px;
+  font-size: 10pt;
+}
+
+.print-data-eliberarii p {
+  margin: 2px 0;
+}
+
+.vizualizare-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 1000;
+  display: flex; align-items: flex-start; justify-content: center;
+  overflow-y: auto; padding: 24px 0;
+}
+
+.vizualizare-modal {
+  background: #f0f0f0;
+  border-radius: 8px;
+  padding: 20px;
+  width: 820px; max-width: 95vw;
+}
+
+.vizualizare-toolbar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px;
+}
+
+.vizualizare-titlu-bar {
+  font-size: 14px; font-weight: 600; color: var(--primary);
+}
+
+.btn-inchide-vizualizare {
+  background: var(--surface); color: var(--primary);
+  border: 1px solid var(--primary); border-radius: var(--radius);
+  padding: 8px 16px; font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-inchide-vizualizare:hover { background: #eff6ff; }
+
+.btn-vizualizare {
+  background: none; border: none; color: #4a6fa5; cursor: pointer;
+  padding: 6px; border-radius: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.15s; line-height: 1;
+}
+
+.btn-vizualizare:hover:not(:disabled) { background: rgba(74, 111, 165, 0.1); }
+.btn-vizualizare:disabled { color: #94a3b8; cursor: not-allowed; }

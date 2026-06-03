@@ -663,9 +663,6 @@ export class CertificatForm implements OnInit {
     `;
   }
 
-  // Construiește documentul HTML complet pentru tipărire.
-  // <title> nevid evită textul „about:blank" din header-ul browserului,
-  // iar @page setează marginile din cod (header/footer-ul browserului rămâne o setare a browserului).
   private buildPrintDocument(bodyContent: string): string {
     return `<!DOCTYPE html>
 <html lang="ro">
