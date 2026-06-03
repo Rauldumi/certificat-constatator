@@ -52,7 +52,15 @@
               <td class="col-mono">{{ item.cif }}</td>
               <td>{{ item.denumire_firma }}</td>
               <td>{{ item.user_nume }}</td>
-              <td class="col-detalii">{{ item.detalii }}</td>
+              <td class="col-detalii">
+                @if (item.actiune === 'Editat' && item.detalii) {
+                  <button class="btn-modificari" (click)="veziModificari(item)">
+                    Vezi modificările
+                  </button>
+                } @else {
+                  {{ item.detalii }}
+                }
+              </td>
             </tr>
           }
         </tbody>
@@ -104,6 +112,49 @@
         <div class="filtre-actiuni">
           <button class="btn-resetare" (click)="reseteazaFiltre()">Resetează</button>
           <button class="btn-salveaza" (click)="salveazaFiltre()">Aplică filtrele</button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+  @if (modificareSelectata) {
+    <div class="filtre-overlay" (click)="inchideModificari()">
+      <div class="diff-modal" (click)="$event.stopPropagation()">
+
+        <div class="filtre-header">
+          <h3 class="filtre-titlu">
+            Modificări — Certificat nr. {{ modificareSelectata.nr_certificat }}
+          </h3>
+          <button class="filtre-close" (click)="inchideModificari()">✕</button>
+        </div>
+
+        <div class="diff-meta">
+          <span>{{ formateazaData(modificareSelectata.created_at) }}</span>
+          @if (modificareSelectata.user_nume) {
+            <span>· {{ modificareSelectata.user_nume }}</span>
+          }
+        </div>
+
+        <div class="diff-continut">
+          @for (linie of diffLinii; track $index) {
+            @if (linie.eSchimbare) {
+              <div class="diff-linie">
+                <div class="diff-camp">{{ linie.camp }}</div>
+                <div class="diff-valori">
+                  <span class="diff-vechi">{{ linie.vechi }}</span>
+                  <span class="diff-sageata">→</span>
+                  <span class="diff-nou">{{ linie.nou }}</span>
+                </div>
+              </div>
+            } @else {
+              <div class="diff-linie">
+                <div class="diff-text-simplu">{{ linie.camp }}</div>
+              </div>
+            }
+          } @empty {
+            <div class="diff-gol">Nu există detalii pentru această acțiune.</div>
+          }
         </div>
 
       </div>

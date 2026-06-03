@@ -16,6 +16,13 @@ interface JurnalItem {
   created_at: string;
 }
 
+interface DiffLinie {
+  camp: string;
+  vechi: string | null;
+  nou: string | null;
+  eSchimbare: boolean; // true dacă are format vechi → nou, false dacă e text simplu
+}
+
 @Component({
   selector: 'app-jurnal',
   standalone: true,
@@ -34,6 +41,9 @@ export class Jurnal implements OnInit {
   showFiltreModal: boolean = false;
   filtruActiune: string = '';
   filtruUser: string = '';
+
+  modificareSelectata: JurnalItem | null = null;
+  diffLinii: DiffLinie[] = [];
 
   filtruActiuneTemp: string = '';
   filtruUserTemp: string = '';
@@ -138,6 +148,48 @@ export class Jurnal implements OnInit {
 
   inapoi() {
     this.router.navigate(['/']);
+  }
+
+  parseDetalii(detalii: string | null): DiffLinie[] {
+    if (!detalii || !detalii.trim()) return [];
+
+    const linii: DiffLinie[] = [];
+    for (const bucataRaw of detalii.split('; ')) {
+      const bucata = bucataRaw.trim();
+      if (!bucata) continue;
+
+      const idxColon = bucata.indexOf(': ');
+      if (idxColon !== -1) {
+        const camp = bucata.slice(0, idxColon);
+        const rest = bucata.slice(idxColon + 2);
+        const idxSageata = rest.indexOf(' → ');
+        if (idxSageata !== -1) {
+          linii.push({
+            camp,
+            vechi: rest.slice(0, idxSageata),
+            nou: rest.slice(idxSageata + 3),
+            eSchimbare: true,
+          });
+          continue;
+        }
+      }
+
+      // Text simplu, fără format vechi → nou (ex: „Conținut modificat", „Data preluării: …")
+      linii.push({ camp: bucata, vechi: null, nou: null, eSchimbare: false });
+    }
+    return linii;
+  }
+
+  veziModificari(item: JurnalItem) {
+    this.modificareSelectata = item;
+    this.diffLinii = this.parseDetalii(item.detalii);
+    this.cdr.detectChanges();
+  }
+
+  inchideModificari() {
+    this.modificareSelectata = null;
+    this.diffLinii = [];
+    this.cdr.detectChanges();
   }
 
   clasaActiune(actiune: string): string {
