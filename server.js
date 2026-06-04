@@ -97,8 +97,11 @@ app.get('/api/angajatori/cui/:cui', (req, res) => {
     const fallback = db.getCertificatDupaCif(req.params.cui);
     if (fallback) {
       return res.json({ success: true, data: {
-        cif: fallback.cif, denumire: fallback.denumire_firma, stare: '',
-        reprezentant_legal: '', telefon: ''
+        cif: fallback.cif,
+        denumire: fallback.denumire_firma,
+        stare: '',
+        reprezentant_legal: fallback.reprezentant_legal || '',
+        telefon: fallback.telefon || ''
       }});
     }
     res.json({ success: false, error: 'CIF negăsit' });
@@ -178,6 +181,8 @@ app.post('/api/certificate', (req, res) => {
   try {
     const nrCertificat = db.salveazaCertificat(req.body);
 
+    db.invataDateAngajator(req.body.cif, req.body.reprezentant_legal, req.body.telefon);
+
     try {
       db.adaugaInJurnal({
         actiune: 'Creat',
@@ -234,6 +239,7 @@ app.post('/api/certificate/valideaza', async (req, res) => {
     const {
       cif, denumireAngajator, nrCertificat, data, tipDocument, continut,
       serie, inspector_username, inspector_nome, activitati, numeInspector, semnatar,
+      reprezentant_legal, telefon,
     } = req.body;
 
     let certificateAnulateAuto = [];
@@ -254,8 +260,12 @@ app.post('/api/certificate/valideaza', async (req, res) => {
       continut,
       inspector_username,
       inspector_nume:     inspector_nome,
+      reprezentant_legal,
+      telefon,
       activitati,
     });
+
+    db.invataDateAngajator(cif, reprezentant_legal, telefon);
 
     try {
       db.adaugaInJurnal({
@@ -303,6 +313,11 @@ app.post('/api/certificate/valideaza', async (req, res) => {
       }
     });
 
+    const headerRow = sheet.getRow(1);
+    if (!headerRow.getCell(12).value) headerRow.getCell(12).value = 'Reprez. Legal';
+    if (!headerRow.getCell(13).value) headerRow.getCell(13).value = 'Telefon';
+    headerRow.commit && headerRow.commit();
+
     sheet.insertRow(2, [
       null, null, null,
       nrSalvat,
@@ -312,6 +327,9 @@ app.post('/api/certificate/valideaza', async (req, res) => {
       'Activ',
       'Program',
       numeInspector,
+      null,                       // K = Data Preluarii (gol)
+      reprezentant_legal || '',   // L
+      telefon || '',              // M
     ]);
 
     await workbook.xlsx.writeFile(filePath);
@@ -330,6 +348,10 @@ app.post('/api/certificate/excel-save', async (req, res) => {
 
     const sheet = workbook.worksheets[0];
     const data = req.body;
+    const headerRow = sheet.getRow(1);
+    if (!headerRow.getCell(12).value) headerRow.getCell(12).value = 'Reprez. Legal';
+    if (!headerRow.getCell(13).value) headerRow.getCell(13).value = 'Telefon';
+    headerRow.commit && headerRow.commit();
     sheet.insertRow(2, [
       null, null, null,
       data.nrCertificat,
@@ -339,6 +361,9 @@ app.post('/api/certificate/excel-save', async (req, res) => {
       'Activ',
       'Program',
       data.numeInspector,
+      null,                            // K = Data Preluarii (gol)
+      data.reprezentant_legal || '',   // L
+      data.telefon || '',              // M
     ]);
     await workbook.xlsx.writeFile(filePath);
     res.json({ success: true, nrCertificat: data.nrCertificat });
@@ -427,16 +452,25 @@ app.put('/api/certificate/:id', async (req, res) => {
 
     db.actualizeazaCertificat(id, req.body);
     const cert = db.getCertificatComplet(id);
+    if (cert) {
+      db.invataDateAngajator(cert.cif, cert.reprezentant_legal, cert.telefon);
+    }
     if (cert && cert.nr_certificat) {
       try {
         const workbook = new ExcelJS.Workbook();
         await workbook.xlsx.readFile(filePath);
         const sheet = workbook.worksheets[0];
+        const headerRow = sheet.getRow(1);
+        if (!headerRow.getCell(12).value) headerRow.getCell(12).value = 'Reprez. Legal';
+        if (!headerRow.getCell(13).value) headerRow.getCell(13).value = 'Telefon';
+        headerRow.commit && headerRow.commit();
         sheet.eachRow((row) => {
           const val = row.getCell(4).value;
           if (val !== null && val !== undefined && Number(val) === cert.nr_certificat) {
             row.getCell(6).value = cert.cif;
             row.getCell(7).value = cert.denumire_firma;
+            row.getCell(12).value = cert.reprezentant_legal || '';
+            row.getCell(13).value = cert.telefon || '';
           }
         });
         await workbook.xlsx.writeFile(filePath);

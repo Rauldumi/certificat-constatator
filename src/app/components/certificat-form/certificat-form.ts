@@ -258,6 +258,8 @@ export class CertificatForm implements OnInit {
           tip_document:   date.tipDocument,
           continut:       date.textInceput,
           inspector_nume: date.inspectorIntocmit,
+          reprezentant_legal: date.reprezentantLegal || '',
+          telefon:            date.telefon || '',
           editat_de:      this.userSesiune()?.user || '',
           editat_de_nume: this.userSesiune()?.nume || '',
           activitati: this.activitati.controls.map((row, i) => ({
@@ -304,6 +306,8 @@ export class CertificatForm implements OnInit {
         cif: date.cif,
         denumireAngajator: date.denumireAngajator,
         numeInspector: this.userSesiune()?.nume || '',
+        reprezentant_legal: date.reprezentantLegal || '',
+        telefon: date.telefon || '',
       })
       .then((excelResult) => {
         if (!excelResult.success) throw new Error(excelResult.error || 'Eroare salvare Excel');
@@ -316,6 +320,8 @@ export class CertificatForm implements OnInit {
           continut: date.textInceput,
           inspector_username: this.userSesiune()?.user || '',
           inspector_nume: this.userSesiune()?.nume || '',
+          reprezentant_legal: date.reprezentantLegal || '',
+          telefon: date.telefon || '',
           activitati: this.activitati.controls.map((row, i) => ({
             nrCrt: i + 1,
             denumire: row.get('denumireActivitate')?.value || '',
@@ -333,7 +339,7 @@ export class CertificatForm implements OnInit {
             this.api.salveazaAdresaCustom(adr.trim());
           }
         });
-        this.formular.patchValue({ cif: '', denumireAngajator: '' });
+        this.formular.patchValue({ cif: '', denumireAngajator: '', reprezentantLegal: '', telefon: '' });
         this.activitati.clear();
         this.sugestiiRand = [];
         this.adaugaActivitate();
@@ -381,6 +387,8 @@ export class CertificatForm implements OnInit {
         serie:             (date.nrSerie ?? '').toString(),
         inspector_username: this.userSesiune()?.user || '',
         inspector_nome:    this.userSesiune()?.nume || '',
+        reprezentant_legal: date.reprezentantLegal || '',
+        telefon:            date.telefon || '',
         activitati: this.activitati.controls.map((row, i) => ({
           nrCrt:    i + 1,
           denumire: row.get('denumireActivitate')?.value || '',
@@ -400,7 +408,7 @@ export class CertificatForm implements OnInit {
             this.api.salveazaAdresaCustom(adr.trim());
           }
         });
-        this.formular.patchValue({ cif: '', denumireAngajator: '' });
+        this.formular.patchValue({ cif: '', denumireAngajator: '', reprezentantLegal: '', telefon: '' });
         this.activitati.clear();
         this.sugestiiRand = [];
         this.adaugaActivitate();
@@ -527,16 +535,15 @@ export class CertificatForm implements OnInit {
 
     this.api.getAngajatorByCif(cif).then((result) => {
       if (result.success) {
-        this.formular.patchValue({ denumireAngajator: result.data.denumire });
+        this.formular.patchValue({
+          denumireAngajator: result.data.denumire,
+          reprezentantLegal: result.data.reprezentant_legal || '',
+          telefon: result.data.telefon || ''
+        });
         this.stareCif = result.data.stare;
-        if (result.data.reprezentant_legal) {
-          this.formular.patchValue({ reprezentantLegal: result.data.reprezentant_legal });
-        }
-        if (result.data.telefon) {
-          this.formular.patchValue({ telefon: result.data.telefon });
-        }
       } else {
         this.stareCif = '';
+        this.formular.patchValue({ reprezentantLegal: '', telefon: '' });
       }
       this.cdr.detectChanges();
     });
@@ -549,6 +556,16 @@ export class CertificatForm implements OnInit {
       }
       this.cdr.detectChanges();
     });
+  }
+
+  golesteAngajator() {
+    this.formular.patchValue({
+      cif: '', denumireAngajator: '', reprezentantLegal: '', telefon: ''
+    });
+    this.stareCif = '';
+    this.warningCertificate = [];
+    this.cifSuggestii = [];
+    this.cdr.detectChanges();
   }
 
   getDataEliberarii(): string {

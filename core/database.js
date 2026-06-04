@@ -255,7 +255,7 @@ function cautaAngajatorDupaCUI(cui) {
 
 function getCertificatDupaCif(cui) {
   return getDb().prepare(`
-    SELECT denumire_firma, cif FROM certificate
+    SELECT denumire_firma, cif, reprezentant_legal, telefon FROM certificate
     WHERE cif = ? AND denumire_firma IS NOT NULL
     ORDER BY nr_certificat DESC LIMIT 1
   `).get(String(cui).trim());
@@ -280,11 +280,28 @@ function cautaAngajatoriDupaNume(termen) {
 
 function cautaAngajatoriDupaCIF(termen) {
   if (!termen || termen.length < 3) return [];
-  return getDb().prepare(`
-    SELECT cui, angajator FROM angajatori
-    WHERE cui LIKE ?
-    LIMIT 10
+  const db = getDb();
+  const dinAngajatori = db.prepare(`
+    SELECT cui, angajator FROM angajatori WHERE cui LIKE ? LIMIT 10
   `).all(`%${termen}%`);
+  const cuiSet = new Set(dinAngajatori.map(a => a.cui));
+  const ramase = 10 - dinAngajatori.length;
+  let dinCertificate = [];
+  if (ramase > 0) {
+    dinCertificate = db.prepare(`
+      SELECT cif AS cui, denumire_firma AS angajator
+      FROM certificate
+      WHERE cif LIKE ? AND denumire_firma IS NOT NULL
+      GROUP BY cif
+      ORDER BY MAX(nr_certificat) DESC
+      LIMIT ?
+    `).all(`%${termen}%`, ramase);
+  }
+  const rezultat = [...dinAngajatori];
+  for (const c of dinCertificate) {
+    if (!cuiSet.has(c.cui)) rezultat.push(c);
+  }
+  return rezultat;
 }
 
 function getCertificateActivePentruCIF(cif) {
@@ -319,10 +336,10 @@ function salveazaCertificat(data) {
   const insertCert = database.prepare(`
     INSERT INTO certificate
       (nr_certificat, serie, data_eliberare, cif, denumire_firma, tip_document,
-       continut, inspector_username, inspector_nume, status, sursa)
+       continut, inspector_username, inspector_nume, reprezentant_legal, telefon, status, sursa)
     VALUES
       (@nr_certificat, @serie, @data_eliberare, @cif, @denumire_firma, @tip_document,
-       @continut, @inspector_username, @inspector_nume, 'activ', 'app')
+       @continut, @inspector_username, @inspector_nume, @reprezentant_legal, @telefon, 'activ', 'app')
   `);
 
   const insertActivitate = database.prepare(`
@@ -331,7 +348,9 @@ function salveazaCertificat(data) {
   `);
 
   const tranzactie = database.transaction(() => {
-    const result = insertCert.run({ ...data, nr_certificat: nrCertificat });
+    const result = insertCert.run({ ...data, nr_certificat: nrCertificat,
+      reprezentant_legal: data.reprezentant_legal ?? null,
+      telefon: data.telefon ?? null });
     const certId = result.lastInsertRowid;
 
     if (data.activitati && Array.isArray(data.activitati)) {
@@ -370,13 +389,15 @@ function actualizeazaCertificat(id, data) {
 
   const updateCert = database.prepare(`
     UPDATE certificate SET
-      cif            = @cif,
-      denumire_firma = @denumire_firma,
-      tip_document   = @tip_document,
-      continut       = @continut,
-      inspector_nume = @inspector_nume,
-      editat_de      = @editat_de,
-      editat_la      = CURRENT_TIMESTAMP
+      cif                = @cif,
+      denumire_firma     = @denumire_firma,
+      tip_document       = @tip_document,
+      continut           = @continut,
+      inspector_nume     = @inspector_nume,
+      reprezentant_legal = @reprezentant_legal,
+      telefon            = @telefon,
+      editat_de          = @editat_de,
+      editat_la          = CURRENT_TIMESTAMP
     WHERE id = @id
   `);
 
@@ -392,12 +413,14 @@ function actualizeazaCertificat(id, data) {
   const tranzactie = database.transaction(() => {
     updateCert.run({
       id,
-      cif:            data.cif,
-      denumire_firma: data.denumire_firma,
-      tip_document:   data.tip_document,
-      continut:       data.continut,
-      inspector_nume: data.inspector_nume,
-      editat_de:      data.editat_de,
+      cif:                data.cif,
+      denumire_firma:     data.denumire_firma,
+      tip_document:       data.tip_document,
+      continut:           data.continut,
+      inspector_nume:     data.inspector_nume,
+      reprezentant_legal: data.reprezentant_legal ?? null,
+      telefon:            data.telefon ?? null,
+      editat_de:          data.editat_de,
     });
 
     deleteActivitati.run(id);
@@ -575,9 +598,27 @@ function cautaJurnal(termen) {
   `).all(`%${n}%`, `%${termen.toLowerCase()}%`, `%${n}%`, `%${termen.toLowerCase()}%`, `%${termen}%`, `%${termen}%`);
 }
 
+function invataDateAngajator(cif, reprezentant, telefon) {
+  if (!cif) return;
+  const database = getDb();
+  try {
+    if (reprezentant && reprezentant.trim()) {
+      database.prepare(`UPDATE angajatori SET reprezentant_legal = ?
+        WHERE cui = ? AND (reprezentant_legal IS NULL OR reprezentant_legal = '')`)
+        .run(reprezentant.trim(), String(cif).trim());
+    }
+    if (telefon && telefon.trim()) {
+      database.prepare(`UPDATE angajatori SET telefon = ?
+        WHERE cui = ? AND (telefon IS NULL OR telefon = '')`)
+        .run(telefon.trim(), String(cif).trim());
+    }
+  } catch {}
+}
+
 module.exports = {
   initSchema,
   importAngajatori,
+  invataDateAngajator,
   importCertificateExistente,
   cautaAngajatorDupaCUI,
   getCertificatDupaCif,
