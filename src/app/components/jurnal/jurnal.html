@@ -45,7 +45,7 @@
               <td class="col-data col-centrat">{{ formateazaData(item.created_at) }}</td>
               <td class="col-centrat">
                 <span class="badge-actiune" [ngClass]="clasaActiune(item.actiune)">
-                  {{ item.actiune }}
+                  {{ afiseazaActiune(item.actiune) }}
                 </span>
               </td>
               <td class="col-centrat">{{ item.nr_certificat }}</td>
@@ -90,7 +90,7 @@
             <button class="chip chip-activ-rosu" [class.chip-activ]="filtruActiuneTemp === 'Anulat'"
                     (click)="filtruActiuneTemp = 'Anulat'">Anulat</button>
             <button class="chip chip-activ-gri" [class.chip-activ]="filtruActiuneTemp === 'Preluat'"
-                    (click)="filtruActiuneTemp = 'Preluat'">Preluat</button>
+                    (click)="filtruActiuneTemp = 'Preluat'">Predat</button>
           </div>
         </div>
 

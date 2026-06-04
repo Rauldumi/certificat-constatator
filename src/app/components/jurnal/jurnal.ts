@@ -201,6 +201,11 @@ export class Jurnal implements OnInit {
     return 'actiune-necunoscut';
   }
 
+  afiseazaActiune(actiune: string): string {
+    if ((actiune || '').startsWith('Preluat')) return actiune.replace('Preluat', 'Predat');
+    return actiune;
+  }
+
   formateazaData(ts: string): string {
     if (!ts) return '';
     // SQLite stochează CURRENT_TIMESTAMP în UTC, format 'YYYY-MM-DD HH:MM:SS'
