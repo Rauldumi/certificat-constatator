@@ -108,6 +108,9 @@ function addEditColumns() {
   try { database.exec(`ALTER TABLE certificate ADD COLUMN reactivat_de TEXT`); } catch {}
   try { database.exec(`ALTER TABLE certificate ADD COLUMN reactivat_la DATETIME`); } catch {}
   try { database.exec(`ALTER TABLE activitati ADD COLUMN adresa TEXT`); } catch {}
+  try { database.exec(`ALTER TABLE angajatori ADD COLUMN telefon TEXT`); } catch {}
+  try { database.exec(`ALTER TABLE certificate ADD COLUMN reprezentant_legal TEXT`); } catch {}
+  try { database.exec(`ALTER TABLE certificate ADD COLUMN telefon TEXT`); } catch {}
 }
 
 
