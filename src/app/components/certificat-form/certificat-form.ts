@@ -44,6 +44,8 @@ export class CertificatForm implements OnInit {
         data:              editData.data_eliberare ?? '',
         cif:               editData.cif,
         denumireAngajator: editData.denumire_firma ?? '',
+        reprezentantLegal: editData.reprezentant_legal ?? '',
+        telefon:           editData.telefon ?? '',
         tipDocument:       editData.tip_document ?? 'Certificat Constatator',
         textInceput:       editData.continut ?? '',
         inspectorIntocmit: editData.inspector_nume ?? '',
@@ -164,6 +166,8 @@ export class CertificatForm implements OnInit {
       textInceput: [''],
       cif: ['', Validators.required],
       denumireAngajator: ['', Validators.required],
+      reprezentantLegal: [''],
+      telefon: [''],
       semnatar: ['Ion Popescu', Validators.required],
       inspectorIntocmit: ['', Validators.required],
       activitati: this.fb.array([]),
@@ -483,6 +487,18 @@ export class CertificatForm implements OnInit {
     this.onCifInput(val);
   }
 
+  filtreazaReprezentant(event: Event) {
+    const val = (event.target as HTMLInputElement).value.replace(/[^A-Za-zĂÂÎȘȚăâîșțŞŢşţ \-]/g, '');
+    this.formular.get('reprezentantLegal')?.setValue(val, { emitEvent: false });
+    (event.target as HTMLInputElement).value = val;
+  }
+
+  filtreazaTelefon(event: Event) {
+    const val = (event.target as HTMLInputElement).value.replace(/[^0-9]/g, '');
+    this.formular.get('telefon')?.setValue(val, { emitEvent: false });
+    (event.target as HTMLInputElement).value = val;
+  }
+
   onCifInput(valoare: string) {
     if (valoare.length >= 3) {
       this.api.cautaAngajatoriByCIF(valoare).then(rezultat => {
@@ -513,6 +529,12 @@ export class CertificatForm implements OnInit {
       if (result.success) {
         this.formular.patchValue({ denumireAngajator: result.data.denumire });
         this.stareCif = result.data.stare;
+        if (result.data.reprezentant_legal) {
+          this.formular.patchValue({ reprezentantLegal: result.data.reprezentant_legal });
+        }
+        if (result.data.telefon) {
+          this.formular.patchValue({ telefon: result.data.telefon });
+        }
       } else {
         this.stareCif = '';
       }

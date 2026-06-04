@@ -86,11 +86,20 @@ app.get('/api/angajatori/cui/:cui', (req, res) => {
   try {
     const angajator = db.cautaAngajatorDupaCUI(req.params.cui);
     if (angajator) {
-      return res.json({ success: true, data: { cif: angajator.cui, denumire: angajator.angajator, stare: '' } });
+      return res.json({ success: true, data: {
+        cif: angajator.cui,
+        denumire: angajator.angajator,
+        stare: '',
+        reprezentant_legal: angajator.reprezentant_legal || '',
+        telefon: angajator.telefon || ''
+      }});
     }
     const fallback = db.getCertificatDupaCif(req.params.cui);
     if (fallback) {
-      return res.json({ success: true, data: { cif: fallback.cif, denumire: fallback.denumire_firma, stare: '' } });
+      return res.json({ success: true, data: {
+        cif: fallback.cif, denumire: fallback.denumire_firma, stare: '',
+        reprezentant_legal: '', telefon: ''
+      }});
     }
     res.json({ success: false, error: 'CIF negăsit' });
   } catch (error) {

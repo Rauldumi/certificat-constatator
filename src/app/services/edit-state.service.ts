@@ -7,6 +7,8 @@ export interface CertificatComplet {
   data_eliberare: string | null;
   cif: string;
   denumire_firma: string | null;
+  reprezentant_legal?: string | null;
+  telefon?: string | null;
   tip_document: string | null;
   continut: string | null;
   inspector_username: string | null;

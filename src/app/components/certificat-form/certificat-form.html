@@ -54,6 +54,19 @@
       </div>
     </div>
 
+    <div class="row row-2">
+      <div class="camp">
+        <label>Reprezentant Legal</label>
+        <input formControlName="reprezentantLegal" placeholder="ex: Popescu Ion"
+               (input)="filtreazaReprezentant($event)" autocomplete="off">
+      </div>
+      <div class="camp">
+        <label>Telefon</label>
+        <input formControlName="telefon" placeholder="ex: 0259123456"
+               (input)="filtreazaTelefon($event)" autocomplete="off">
+      </div>
+    </div>
+
     @if (stareCif) {
       <div class="stare-cif"
            [class.stare-finalizat]="stareCif.toUpperCase() === 'FINALIZAT'"
