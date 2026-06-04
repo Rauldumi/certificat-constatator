@@ -1,5 +1,5 @@
 import { Component, input, OnInit, ChangeDetectorRef } from '@angular/core';
-import { NgClass, UpperCasePipe } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { UserSession } from '../login/login';
@@ -22,7 +22,7 @@ interface CertificatIstoric {
 @Component({
   selector: 'app-istoric',
   standalone: true,
-  imports: [NgClass, FormsModule, UpperCasePipe],
+  imports: [NgClass, FormsModule],
   templateUrl: './istoric.html',
   styleUrl: './istoric.css',
 })
@@ -173,23 +173,6 @@ export class Istoric implements OnInit {
   inchideVizualizare() {
     this.certificatVizualizat = null;
     this.cdr.detectChanges();
-  }
-
-  getDataEliberariiText(): string {
-    const dataVal = this.certificatVizualizat?.data_eliberare;
-    if (!dataVal || typeof dataVal !== 'string') return '';
-
-    const parts = dataVal.split('.');
-    if (parts.length !== 3) return dataVal;
-
-    const luni = [
-      'ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie',
-      'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie',
-    ];
-    const zi = parseInt(parts[0]);
-    const lunaIndex = parseInt(parts[1].toUpperCase()) - 1;
-    const an = parts[2];
-    return `Ziua ${zi} luna ${luni[lunaIndex]} anul ${an}`;
   }
 
   initiazaPreluare(cert: CertificatIstoric) {

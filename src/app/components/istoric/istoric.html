@@ -227,71 +227,93 @@
   }
 
   @if (certificatVizualizat) {
-    <div class="vizualizare-overlay" (click)="inchideVizualizare()">
-      <div class="vizualizare-modal" (click)="$event.stopPropagation()">
-        <div class="vizualizare-toolbar">
-          <span class="vizualizare-titlu-bar">Vizualizare certificat</span>
-          <button class="btn-inchide-vizualizare" (click)="inchideVizualizare()">✕ Închide</button>
+    <div class="detalii-overlay" (click)="inchideVizualizare()">
+      <div class="detalii-modal" (click)="$event.stopPropagation()">
+
+        <div class="detalii-header">
+          <div>
+            <div class="detalii-titlu">{{ certificatVizualizat.tip_document || 'Certificat Constatator' }} nr. {{ certificatVizualizat.nr_certificat }}</div>
+            <div class="detalii-subtitlu">{{ certificatVizualizat.data_eliberare }}</div>
+          </div>
+          <div class="detalii-badges">
+            <span class="badge-status" [ngClass]="clasaStatus(certificatVizualizat.status)">{{ certificatVizualizat.status }}</span>
+            @if (certificatVizualizat.data_preluare) {
+              <span class="badge-status badge-preluat">Preluat</span>
+            } @else {
+              <span class="badge-status badge-nepreluat">Nepreluat</span>
+            }
+          </div>
         </div>
 
-        <div class="print-document">
-          <div class="print-serie-simplu">
-            Seria BH nr. {{ certificatVizualizat.nr_certificat }}
-          </div>
+        <div class="detalii-body">
 
-          <div class="print-header-oval">
-            <div class="print-header-text">
-              <p>ROMÂNIA</p>
-              <p>MINISTERUL MUNCII, FAMILIEI, TINERETULUI ȘI SOLIDARITĂȚII SOCIALE</p>
-              <p>INSPECȚIA MUNCII</p>
+          @if (certificatVizualizat.continut) {
+            <div class="detalii-sectiune">
+              <div class="detalii-eticheta">Text început document</div>
+              <div class="detalii-text">{{ certificatVizualizat.continut }}</div>
+            </div>
+          }
+
+          <div class="detalii-sectiune">
+            <div class="detalii-eticheta">Angajator</div>
+            <div class="detalii-grid">
+              <div class="detalii-camp">
+                <span class="detalii-camp-label">CIF</span>
+                <span class="detalii-camp-val mono">{{ certificatVizualizat.cif }}</span>
+              </div>
+              <div class="detalii-camp">
+                <span class="detalii-camp-label">Denumire</span>
+                <span class="detalii-camp-val">{{ certificatVizualizat.denumire_firma }}</span>
+              </div>
+              <div class="detalii-camp">
+                <span class="detalii-camp-label">Reprezentant legal</span>
+                <span class="detalii-camp-val">{{ certificatVizualizat.reprezentant_legal || '—' }}</span>
+              </div>
+              <div class="detalii-camp">
+                <span class="detalii-camp-label">Telefon</span>
+                <span class="detalii-camp-val mono">{{ certificatVizualizat.telefon || '—' }}</span>
+              </div>
             </div>
           </div>
 
-          <h2 class="print-titlu">
-            {{ (certificatVizualizat.tip_document || 'Certificat Constatator') | uppercase }}
-            NR. {{ certificatVizualizat.nr_certificat }}/{{ certificatVizualizat.data_eliberare }}
-          </h2>
-
-          @if (certificatVizualizat.continut) {
-            <p class="print-text-inceput">{{ certificatVizualizat.continut }}</p>
-          }
-
-          <p class="print-persoana">
-            Persoana juridică: <strong>{{ certificatVizualizat.denumire_firma | uppercase }}</strong>.
-          </p>
-          <p class="print-persoana">
-            Prezentul certificat constatator atestă că s-a înregistrat declarația pe propria răspundere
-            conform căreia: <strong>{{ certificatVizualizat.denumire_firma | uppercase }}</strong>
-            îndeplinește condițiile de funcționare specifice securității și sănătății în muncă
-            pentru activitatea/activitățile declarate:
-          </p>
-
-          <table class="print-tabel">
-            <thead>
-              <tr>
-                <th class="print-th-nr">Nr.<br>crt.</th>
-                <th>Denumirea activității</th>
-                <th class="print-th-caen">Cod<br>CAEN</th>
-                <th>Adresa la care se desfășoară activitatea</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (act of certificatVizualizat.activitati; track $index; let i = $index) {
+          <div class="detalii-sectiune">
+            <div class="detalii-eticheta">Activități declarate</div>
+            <table class="detalii-tabel">
+              <thead>
                 <tr>
-                  <td class="print-td-center">{{ i + 1 }}.</td>
-                  <td>{{ act.denumire }}</td>
-                  <td class="print-td-center">{{ act.cod_caen }}</td>
-                  <td>{{ act.adresa || '' }}</td>
+                  <th class="dt-nr">Nr.</th>
+                  <th>Denumire activitate</th>
+                  <th class="dt-caen">Cod CAEN</th>
+                  <th>Adresă</th>
                 </tr>
-              }
-            </tbody>
-          </table>
-
-          <div class="print-data-eliberarii">
-            <p>Data eliberării</p>
-            <p>{{ getDataEliberariiText() }}</p>
+              </thead>
+              <tbody>
+                @for (act of certificatVizualizat.activitati; track $index; let i = $index) {
+                  <tr>
+                    <td class="dt-center">{{ i + 1 }}</td>
+                    <td>{{ act.denumire }}</td>
+                    <td class="dt-center mono">{{ act.cod_caen }}</td>
+                    <td>{{ act.adresa || '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
           </div>
+
+          <div class="detalii-sectiune">
+            <div class="detalii-eticheta">Semnătură</div>
+            <div class="detalii-text">{{ certificatVizualizat.inspector_nume || '—' }}</div>
+          </div>
+
         </div>
+
+        <div class="detalii-footer">
+          @if (certificatVizualizat.data_preluare) {
+            <span class="detalii-footer-info">Preluat: {{ certificatVizualizat.data_preluare }}</span>
+          }
+          <button class="btn-inchide-detalii" (click)="inchideVizualizare()">Închide</button>
+        </div>
+
       </div>
     </div>
   }
