@@ -93,11 +93,11 @@
               <input
                 formControlName="denumireActivitate"
                 placeholder="ex: Comerț cu amănuntul al ziarelor și articolelor de papetărie"
-                (input)="filtreazaDenumire($any($event.target).value)"
+                (input)="filtreazaDenumire($any($event.target).value, i)"
                 autocomplete="off">
-              @if (caenFiltratDenumire.length > 0) {
+              @if (sugestiiRand[i] && sugestiiRand[i].denumire.length > 0) {
                 <div class="dropdown-autocomplete">
-                  @for (item of caenFiltratDenumire; track $index) {
+                  @for (item of sugestiiRand[i].denumire; track $index) {
                     <div class="item" (mousedown)="selecteazaCaen(item, i)">
                       <strong>{{ item.cod }}</strong> — {{ item.denumire }}
                     </div>
@@ -109,11 +109,11 @@
               <input
                 formControlName="codCaen"
                 placeholder="ex: 4762"
-                (input)="filtreazaCaen($any($event.target).value)"
+                (input)="filtreazaCaen($any($event.target).value, i)"
                 autocomplete="off">
-              @if (caenFiltratcod.length > 0) {
+              @if (sugestiiRand[i] && sugestiiRand[i].cod.length > 0) {
                 <div class="dropdown-autocomplete">
-                  @for (item of caenFiltratcod; track $index) {
+                  @for (item of sugestiiRand[i].cod; track $index) {
                     <div class="item" (mousedown)="selecteazaCaen(item, i)">
                       <strong>{{ item.cod }}</strong> — {{ item.denumire }}
                     </div>
@@ -124,12 +124,12 @@
             <td class="td-relativ">
               <input
                 formControlName="adresa"
-                (input)="filtreazaAdrese($any($event.target).value)"
+                (input)="filtreazaAdrese($any($event.target).value, i)"
                 autocomplete="off"
                 placeholder="Localitate / Sat / Comună, Strada ..., Nr. ..., jud. ...">
-              @if (adreseFiltrate.length > 0) {
+              @if (sugestiiRand[i] && sugestiiRand[i].adresa.length > 0) {
                 <div class="dropdown-autocomplete">
-                  @for (item of adreseFiltrate; track $index) {
+                  @for (item of sugestiiRand[i].adresa; track $index) {
                     <div class="item" (mousedown)="selecteazaAdresa(item.nume, i)">
                       <strong>{{ item.tip === 'custom' ? '★' : item.tip === 'strada' ? '🛣' : '📍' }}</strong>
                       {{ item.nume }}

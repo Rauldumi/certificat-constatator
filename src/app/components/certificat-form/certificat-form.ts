@@ -50,10 +50,12 @@ export class CertificatForm implements OnInit {
       });
 
       this.activitati.clear();
+      this.sugestiiRand = [];
       for (const act of editData.activitati ?? []) {
         const row = this.newActivitate();
         row.patchValue({ denumireActivitate: act.denumire, codCaen: act.cod_caen, adresa: act.adresa ?? '' });
         this.activitati.push(row);
+        this.sugestiiRand.push({ denumire: [], cod: [], adresa: [] });
       }
       if (this.activitati.length === 0) this.adaugaActivitate();
 
@@ -68,12 +70,18 @@ export class CertificatForm implements OnInit {
     }
   }
 
-  caenFiltratcod: CaenItem[] = [];
-  caenFiltratDenumire: CaenItem[] = [];
   cifSuggestii: { cui: string; angajator: string }[] = [];
   warningCertificate: { nrInregistrare: any; denumire: string; stare: string }[] = [];
-  adreseFiltrate: { nume: string; tip: string }[] = [];
   adreseTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  // Starea sugestiilor de autocomplete trăiește per rând al FormArray-ului,
+  // indexată identic cu `activitati`. Structural imposibil ca un dropdown
+  // să apară pe alt rând decât cel în care s-a tastat.
+  sugestiiRand: {
+    denumire: CaenItem[];
+    cod: CaenItem[];
+    adresa: { nume: string; tip: string }[];
+  }[] = [];
 
   tipuriDocumente = ['Certificat Constatator', 'Autorizație de Funcționare'];
 
@@ -162,11 +170,6 @@ export class CertificatForm implements OnInit {
     });
 
     effect(() => {
-      this.caenList();
-      this.caenFiltratcod = [];
-    });
-
-    effect(() => {
       const nr = this.nrCertificat();
       if (!this.modEdit) {
         this.formular.patchValue({ nrCertificat: nr });
@@ -223,10 +226,12 @@ export class CertificatForm implements OnInit {
 
   adaugaActivitate() {
     this.activitati.push(this.newActivitate());
+    this.sugestiiRand.push({ denumire: [], cod: [], adresa: [] });
   }
 
   stergeActivitate(index: number) {
     this.activitati.removeAt(index);
+    this.sugestiiRand.splice(index, 1);
   }
 
   get mesajSucces(): string {
@@ -326,6 +331,7 @@ export class CertificatForm implements OnInit {
         });
         this.formular.patchValue({ cif: '', denumireAngajator: '' });
         this.activitati.clear();
+        this.sugestiiRand = [];
         this.adaugaActivitate();
         this.stareCif = '';
         this.warningCertificate = [];
@@ -392,6 +398,7 @@ export class CertificatForm implements OnInit {
         });
         this.formular.patchValue({ cif: '', denumireAngajator: '' });
         this.activitati.clear();
+        this.sugestiiRand = [];
         this.adaugaActivitate();
         this.stareCif = '';
         this.warningCertificate = [];
@@ -414,33 +421,37 @@ export class CertificatForm implements OnInit {
       });
   }
 
-  filtreazaCaen(cod: string) {
+  filtreazaCaen(cod: string, index: number) {
+    if (!this.sugestiiRand[index]) return;
     if (!cod) {
-      this.caenFiltratcod = [];
+      this.sugestiiRand[index].cod = [];
       return;
     }
-    this.caenFiltratcod = this.caenList().filter((item) => item.cod.startsWith(cod));
+    this.sugestiiRand[index].cod = this.caenList().filter((item) => item.cod.startsWith(cod));
   }
 
-  filtreazaDenumire(denumire: string) {
+  filtreazaDenumire(denumire: string, index: number) {
+    if (!this.sugestiiRand[index]) return;
     if (!denumire) {
-      this.caenFiltratDenumire = [];
+      this.sugestiiRand[index].denumire = [];
       return;
     }
-    this.caenFiltratDenumire = this.caenList().filter((item) =>
+    this.sugestiiRand[index].denumire = this.caenList().filter((item) =>
       item.denumire.toLowerCase().includes(denumire.toLocaleLowerCase()),
     );
   }
 
-  filtreazaAdrese(termen: string) {
+  filtreazaAdrese(termen: string, index: number) {
+    if (!this.sugestiiRand[index]) return;
     if (this.adreseTimeout) clearTimeout(this.adreseTimeout);
     if (!termen || termen.length < 2) {
-      this.adreseFiltrate = [];
+      this.sugestiiRand[index].adresa = [];
       return;
     }
     this.adreseTimeout = setTimeout(() => {
       this.api.cautaAdrese(termen).then(rezultat => {
-        this.adreseFiltrate = Array.isArray(rezultat) ? rezultat : [];
+        if (!this.sugestiiRand[index]) return;
+        this.sugestiiRand[index].adresa = Array.isArray(rezultat) ? rezultat : [];
         this.cdr.detectChanges();
       });
     }, 200);
@@ -449,7 +460,7 @@ export class CertificatForm implements OnInit {
   selecteazaAdresa(adresa: string, index: number) {
     const row = this.activitati.at(index) as FormGroup;
     row.patchValue({ adresa });
-    this.adreseFiltrate = [];
+    if (this.sugestiiRand[index]) this.sugestiiRand[index].adresa = [];
     this.cdr.detectChanges();
   }
 
@@ -459,8 +470,10 @@ export class CertificatForm implements OnInit {
       codCaen: item.cod,
       denumireActivitate: item.denumire,
     });
-    this.caenFiltratcod = [];
-    this.caenFiltratDenumire = [];
+    if (this.sugestiiRand[index]) {
+      this.sugestiiRand[index].cod = [];
+      this.sugestiiRand[index].denumire = [];
+    }
   }
 
   filtreazaCif(event: Event) {
