@@ -64,3 +64,13 @@ core/users.json
 # Fișiere de lucru
 data/Print/
 electron-to-express-map.md
+
+# Adaugari de siguranta
+users.json
+osm-bihor.json
+**/osm-bihor.json
+*.xlsx
+*.xls
+.env
+.env.*
+.claude/
