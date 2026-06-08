@@ -76,6 +76,11 @@ function initSchema() {
       FOREIGN KEY (certificat_id) REFERENCES certificate(id)
     );
 
+    CREATE TABLE IF NOT EXISTS caen (
+      cod      TEXT PRIMARY KEY,
+      denumire TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS import_log (
       id         INTEGER PRIMARY KEY AUTOINCREMENT,
       fisier     TEXT NOT NULL,
@@ -244,6 +249,50 @@ async function importCertificateExistente() {
   database.prepare(`INSERT INTO import_log (fisier, randuri) VALUES (?, ?)`).run('Certificate_Autorizatii_Finalizat.xlsx', count);
 
   return { imported: count };
+}
+
+async function importCaen() {
+  const database = getDb();
+
+  const existing = database.prepare(
+    `SELECT id FROM import_log WHERE fisier = 'Corespondenta-CAEN-Rev.2-CAEN-Rev.3_Final_30.05.2025.xlsx'`
+  ).get();
+  if (existing) return { skipped: true };
+
+  const filePath = path.join(__dirname, '..', 'data', 'Corespondenta-CAEN-Rev.2-CAEN-Rev.3_Final_30.05.2025.xlsx');
+  if (!fs.existsSync(filePath)) {
+    throw new Error('Fișierul Corespondenta-CAEN lipsește din folderul data/');
+  }
+
+  const ExcelJS = require('exceljs');
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.readFile(filePath);
+  const sheet = workbook.worksheets[0];
+
+  const randuri = [];
+  sheet.eachRow((row, rowNumber) => {
+    if (rowNumber <= 6) return;
+    const cod = row.getCell(3).value;
+    const denumire = row.getCell(4).value;
+    if (cod && denumire) {
+      randuri.push({ cod: cod.toString().trim(), denumire: denumire.toString().trim() });
+    }
+  });
+
+  const insert = database.prepare('INSERT OR REPLACE INTO caen (cod, denumire) VALUES (?, ?)');
+  const insertMany = database.transaction((rows) => {
+    for (const r of rows) insert.run(r.cod, r.denumire);
+  });
+  insertMany(randuri);
+
+  database.prepare(`INSERT INTO import_log (fisier, randuri) VALUES (?, ?)`)
+    .run('Corespondenta-CAEN-Rev.2-CAEN-Rev.3_Final_30.05.2025.xlsx', randuri.length);
+
+  return { imported: randuri.length };
+}
+
+function getCaen() {
+  return getDb().prepare('SELECT cod, denumire FROM caen ORDER BY cod').all();
 }
 
 
@@ -620,6 +669,8 @@ module.exports = {
   importAngajatori,
   invataDateAngajator,
   importCertificateExistente,
+  importCaen,
+  getCaen,
   cautaAngajatorDupaCUI,
   getCertificatDupaCif,
   cautaAngajatoriDupaNume,

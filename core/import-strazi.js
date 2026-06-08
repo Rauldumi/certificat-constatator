@@ -31,11 +31,9 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_adrese_custom ON adrese_custom(adresa);
 `);
 
-// 2. Citește JSON
 const raw = JSON.parse(fs.readFileSync(path.join(__dirname, 'osm-bihor.json'), 'utf-8'));
 const elements = raw.elements;
 
-// 3. Import localități Bihor
 const localitatiExistente = db.prepare('SELECT COUNT(*) as n FROM localitati_bihor').get();
 if (localitatiExistente.n === 0) {
   const noduri = elements.filter(e => e.type === 'node' && e.tags?.name && e.tags?.place);
@@ -63,7 +61,6 @@ if (localitatiExistente.n === 0) {
   console.log('Localități: deja importate');
 }
 
-// 4. Import străzi
 const straziExistente = db.prepare('SELECT COUNT(*) as n FROM strazi').get();
 if (straziExistente.n === 0) {
   const ways = elements.filter(e => e.type === 'way' && e.tags?.name);

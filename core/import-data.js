@@ -14,6 +14,11 @@ async function run() {
   if (r2.skipped) console.log('\nAngajatori: deja importati');
   else console.log(`\nAngajatori importati: ${r2.imported}`);
 
+  console.log('Import coduri CAEN...');
+  const r3 = await db.importCaen();
+  if (r3.skipped) console.log('CAEN: deja importate');
+  else console.log(`CAEN importate: ${r3.imported}`);
+
   console.log('\nDone. Baza de date e gata.');
   process.exit(0);
 }

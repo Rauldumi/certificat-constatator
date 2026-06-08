@@ -28,24 +28,9 @@ app.get('/api/health', (_req, res) => {
 });
 
 
-app.get('/api/caen', async (_req, res) => {
+app.get('/api/caen', (_req, res) => {
   try {
-    const workbook = new ExcelJS.Workbook();
-    const filePath = path.join(__dirname, 'data', 'Corespondenta-CAEN-Rev.2-CAEN-Rev.3_Final_30.05.2025.xlsx');
-    await workbook.xlsx.readFile(filePath);
-
-    const sheet = workbook.worksheets[0];
-    const caenList = [];
-    sheet.eachRow((row, rowNumber) => {
-      if (rowNumber <= 6) return;
-      const cod = row.getCell(3).value;
-      const denumire = row.getCell(4).value;
-      if (cod && denumire) {
-        caenList.push({ cod: cod.toString().trim(), denumire: denumire.toString().trim() });
-      }
-    });
-
-    res.json({ success: true, data: caenList });
+    res.json({ success: true, data: db.getCaen() });
   } catch (error) {
     res.json({ success: false, error: error.message });
   }
