@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { UserSession } from '../login/login';
 import { ApiService } from '../../services/api.service';
+import { parseDetalii, DiffLinie } from '../../utils/jurnal-utils';
 
 interface JurnalItem {
   id: number;
@@ -14,13 +15,6 @@ interface JurnalItem {
   user_nume: string | null;
   detalii: string | null;
   created_at: string;
-}
-
-interface DiffLinie {
-  camp: string;
-  vechi: string | null;
-  nou: string | null;
-  eSchimbare: boolean; // true dacă are format vechi → nou, false dacă e text simplu
 }
 
 @Component({
@@ -70,7 +64,6 @@ export class Jurnal implements OnInit {
   get jurnalFiltrat(): JurnalItem[] {
     return this.inregistrari.filter(item => {
       if (this.filtruActiune) {
-        // „Anulat" acoperă și „Anulat automat"
         if (!(item.actiune || '').startsWith(this.filtruActiune)) return false;
       }
       if (this.filtruUser && item.user_nume !== this.filtruUser) return false;
@@ -150,39 +143,9 @@ export class Jurnal implements OnInit {
     this.router.navigate(['/']);
   }
 
-  parseDetalii(detalii: string | null): DiffLinie[] {
-    if (!detalii || !detalii.trim()) return [];
-
-    const linii: DiffLinie[] = [];
-    for (const bucataRaw of detalii.split('; ')) {
-      const bucata = bucataRaw.trim();
-      if (!bucata) continue;
-
-      const idxColon = bucata.indexOf(': ');
-      if (idxColon !== -1) {
-        const camp = bucata.slice(0, idxColon);
-        const rest = bucata.slice(idxColon + 2);
-        const idxSageata = rest.indexOf(' → ');
-        if (idxSageata !== -1) {
-          linii.push({
-            camp,
-            vechi: rest.slice(0, idxSageata),
-            nou: rest.slice(idxSageata + 3),
-            eSchimbare: true,
-          });
-          continue;
-        }
-      }
-
-      // Text simplu, fără format vechi → nou (ex: „Conținut modificat", „Data preluării: …")
-      linii.push({ camp: bucata, vechi: null, nou: null, eSchimbare: false });
-    }
-    return linii;
-  }
-
   veziModificari(item: JurnalItem) {
     this.modificareSelectata = item;
-    this.diffLinii = this.parseDetalii(item.detalii);
+    this.diffLinii = parseDetalii(item.detalii);
     this.cdr.detectChanges();
   }
 
@@ -208,7 +171,6 @@ export class Jurnal implements OnInit {
 
   formateazaData(ts: string): string {
     if (!ts) return '';
-    // SQLite stochează CURRENT_TIMESTAMP în UTC, format 'YYYY-MM-DD HH:MM:SS'
     const isoUtc = ts.replace(' ', 'T') + 'Z';
     const d = new Date(isoUtc);
     if (isNaN(d.getTime())) return ts;
